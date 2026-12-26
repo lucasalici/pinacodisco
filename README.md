@@ -10,19 +10,21 @@ C'è una pinacoteca ribelle che vuole diventare una discoteca e far festa. Servo
 
 ## Come si gioca
 
-Tre piani, uno dopo l’altro, tutti con un dito.
+Nove sale su tre piani e poi il Direttore, tutto con un dito.
 
-1. **Un, due, tre, Disco!** Tieni premuto per far ballare i quadri. Molla quando il guardasala guarda.
-2. **Trenino.** Unisci col dito tre o più quadri uguali. Più il trenino è lungo, più vale: da sei in su ballano tutti. Hai dodici mosse per arrivare a 60 di festa.
-3. **Sei in lista?** A destra entra solo chi è invitato.
+1. **Un, due, tre, Disco!** (sale 1-1, 1-2, 1-3). Tieni premuto per far ballare i quadri e molla quando il guardasala si gira. Poi guarda due volte di fila, poi fa anche finta.
+2. **Trenino** (2-1, 2-2, 2-3). Unisci col dito tre o più quadri uguali. Poi la Gioconda è la festeggiata, poi i quadri diversi diventano sei.
+3. **Sei in lista?** (3-1, 3-2, 3-3). A destra entra solo chi è invitato. Poi la lista ha solo i titoli, poi è coperta.
 
-Se perdi, ricominci dal piano 1. Se li superi tutti e tre la pinacoteca diventa una discoteca e ballano tutti i 25 quadri.
+**Il Direttore** mette in fila le tre prove, più difficili e senza pause. Se perdi, ricominci dalla prima sala del piano. Se arrivi in fondo, la pinacoteca diventa una discoteca.
 
-Si gioca bene anche senza audio, in metro o in treno: la musica si spegne con un tasto. Il punto a cui sei arrivato resta nel telefono.
+Ogni quadro che fai ballare finisce nell’album: toccandolo si legge la sua storia. Ci sono dodici sfide da vincere una alla volta e un tasto per condividere la sala a cui sei arrivato. Album, sfide e progressi restano nel telefono.
+
+Si gioca bene anche senza audio, in metro o in treno.
 
 ## Lo sapevi che?
 
-Dopo ogni piano il gioco racconta la storia di due opere. Nel finale basta toccare un quadro per leggere la sua. È pensato per chi ha dai dieci anni in su e per gli adulti che vogliono scoprire qualcosa.
+Dopo ogni piano il gioco racconta la storia di due opere. Dall’album e dal finale basta toccare un quadro per leggere la sua. È pensato per chi ha dai dieci anni in su e per gli adulti che vogliono scoprire qualcosa.
 
 ## I quadri
 
@@ -30,16 +32,17 @@ Sono 25, dalla Gioconda all’Urlo, con due versioni: l’originale e quella Dis
 
 ## Com’è fatto
 
-È un gioco web pensato per lo smartphone in verticale. Ci sono manifest e icone per metterlo nella schermata iniziale del telefono. HTML, CSS e JavaScript, senza librerie e senza niente da compilare. La musica è fatta di tre brani originali, divisi in sei tracce che si accendono man mano che la festa cresce. Balli, guardasala e carte seguono il tempo del brano, anche a musica spenta. Gli effetti sono generati dal codice con la Web Audio API.
+È un gioco web pensato per lo smartphone in verticale. Ci sono manifest e icone per metterlo nella schermata iniziale del telefono. HTML, CSS e JavaScript, senza librerie e senza niente da compilare. La musica è fatta di quattro brani originali, divisi in sei tracce che si accendono man mano che la festa cresce. Balli, guardasala e carte seguono il tempo del brano, anche a musica spenta. Gli effetti sono generati dal codice con la Web Audio API.
 
 - `index.html`: il gioco, con regole, testi e schermate
 - `storie.js`: le storie di "Lo sapevi che?"
 - `musica.js`: la musica e gli effetti
-- da `s1-` a `s3-`, `colpo-*.mp3`: le tracce dei brani
+- `s1-`, `s2-`, `s4-`, `s5-`, `colpo-*.mp3`: le tracce dei brani
 - `o-*.webp`: i quadri come si vedono in pista
 - `v-*.webp`: i quadri interi, per le storie
 - `d-*.webp` ed `e-*.webp`: i due fotogrammi delle versioni Disco
-- da `g1` a `g3`: i guardasala
+- da `g1` a `g3`: i guardasala dei piani; `g5`: il Direttore
+- `sagome.webp`: le carte che mancano all’album
 
 Il gioco è ancora in lavorazione.
 

@@ -11,215 +11,205 @@ const DIS={
  sale:['.........','wwww.wwww','wwww.wwww','wwww.wwww','.........','wwww.wwww','wwww.wwww','wwww.wwww','.........'],
  suono:['.....w...','...www.w.','.wwwww..w','.wwwww.w.','.wwwww.w.','.wwwww.w.','.wwwww..w','...www.w.','.....w...'],
  muto:['.....w...','...www...','.wwwww...','.wwwwwr.r','.wwwww.r.','.wwwwwr.r','.wwwww...','...www...','.....w...'],
- occhio:['.........','..kkkkk..','.kwwwwwk.','kwwkkkwwk','kwwkkkwwk','.kwwwwwk.','..kkkkk..','.........','.........']};
+ destra:['.........','....k....','....kk...','kkkkkkk..','kkkkkkkk.','kkkkkkk..','....kk...','....k....','.........'],
+ sinistra:['.........','....k....','...kk....','..kkkkkkk','.kkkkkkkk','..kkkkkkk','...kk....','....k....','.........']};
 const ICO={};for(const n in DIS){const c=document.createElement('canvas');c.width=c.height=9;const x=c.getContext('2d');DIS[n].forEach((r,j)=>[...r].forEach((ch,i)=>{if(PAL[ch]){x.fillStyle=PAL[ch];x.fillRect(i,j,1,1)}}));ICO[n]=c.toDataURL()}
 // versioni scure, per i fondi chiari
 for(const n of['festa','big','stella','guaio']){const c=document.createElement('canvas');c.width=c.height=9;const x=c.getContext('2d');DIS[n].forEach((r,j)=>[...r].forEach((ch,i)=>{if(ch!=='.'){if(n==='guaio'&&ch==='k')return;x.fillStyle=PAL.k;x.fillRect(i,j,1,1)}}));ICO[n+'K']=c.toDataURL()}
 const I=n=>'<img class="i" src="'+ICO[n]+'" alt="">';
 
-/* ---- sale vinte ---- */
-let aperte=0;
-const leggi=()=>{try{return Math.min(5,+localStorage.getItem('pinacodisco-porta')||0)}catch(e){return 0}};
-const scrivi=n=>{try{localStorage.setItem('pinacodisco-porta',n)}catch(e){}};
-aperte=leggi();
+
+/* ---- record ---- */
+const leggi=()=>{try{return+localStorage.getItem('pinacodisco-record')||0}catch(e){return 0}};
+const scrivi=n=>{try{localStorage.setItem('pinacodisco-record',n)}catch(e){}};
+let record=leggi(),prima=0,incasso=false,occupato=false,blocco=0,ultimo=null,giocate=0,finto=false;
+// le prime due carte insegnano la mossa: si accetta solo quella giusta
+const imparato=()=>{try{return localStorage.getItem('pinacodisco-ritmo')==='1'}catch(e){return false}};
+let lezioni=2; // due carte a ogni apertura: chi prende in mano il telefono di un altro impara comunque
 // ritratto del guardasala ritagliato dal foglio delle pose
 const COLONNE=[6,7,9,13,13];
-const ritratto=i=>'<div class="ritratto" style="background-image:url(s'+(i+1)+'-guardia.png);background-size:'+COLONNE[i]*100+'% 300%;background-position:'+(SALE[i].pose.fermo/(COLONNE[i]-1)*100)+'% 0"></div>';
+const ritratto=(i,posa)=>'<div class="ritratto" style="background-image:url(s'+(i+1)+'-guardia.png);background-size:'+COLONNE[i]*100+'% 300%;background-position:'+((posa==null?SALE[i].pose.fermo:posa)/(COLONNE[i]-1)*100)+'% 0"></div>';
 
 /* ---- tavolo ---- */
 const nomeG=()=>SALE[room].nome;
-// chi e' arrivato insieme a Il bacio, scritto per esteso
-const conBacio=()=>portati.length?'Il bacio ha portato '+portati.map(k=>Q[k].n).join(' e '):'';
+// le luci della festa si accendono quando la pista comincia a riempirsi
+const luci=()=>S.fine!=='chiusa'&&(S.fine==='vinta'||S.pista.length>=Math.min(3,S.posti-1));
+// il fumetto: una frase sola, quella che serve adesso
 function frase(){
-  const con=conBacio(),r=rischio();
-  if(S.fine==='chiusa'&&S.perche!=='piena'&&con)return con+': troppo baccano, la sala chiude!'+(S.perso?' Perdi '+S.perso+' festa.':'');
-  if(S.fine==='chiusa')return S.perche==='piena'?'Il bacio ha portato un quadro di troppo: chiuso!'+(S.perso?' Perdi '+S.perso+' festa.':''):'Troppo baccano: '+nomeG()+' chiude!'+(S.perso?' Perdi '+S.perso+' festa.':'');
-  if(S.fine==='vinta')return(S.via===2?SALE[room].strada.nome+': ce l\'hai fatta.':'Tre capolavori in pista.')+' La sala è tua!';
-  if(S.scelta)return'Chi deve uscire? Tocca un quadro.';
-  if(S.occhio){const q=Q[S.coda[S.coda.length-1]];return'Alla porta c\'è: '+q.n+(q.g?' (fa baccano)':q.stella?' (capolavoro)':'')+'.'+(r.p===1?' Se entra, la sala chiude.':'')}
-  if(sospeso)return'Chi c\'è alla porta?';
-  if(bancaVicina())return'Se incassi ora arrivi a '+(S.festa+resa().f)+' festa da parte: la sala balla!';
-  // perche' la fila si e' fermata anche se la sala non puo' chiudere
-  const motivo=S.pista.length>=S.posti?'Pista piena: incassa la serata.':fila||!puoCalare()?'':quiete()?'Serata tranquilla: se incassi ora, +'+QUIETE+' festa.':'Se entra un altro quadro puoi perdere festa.';
-  if(!r.puo&&(con||nuovaCoppia||parteOra))return((con?con+'.':nuovaCoppia?(motivo?'Coppia Disco!':'Coppia Disco: '+Q[nuovaCoppia].n+' vale il doppio!'):'Parte la musica!')+' '+motivo).trim();
-  if(S.pista.length>=S.posti)return motivo;
-  if(r.puo){
-    // perche' si rischia: un altro baccano, Il bacio che entra in due, o tutti e due
-    const liberi=S.posti-S.pista.length,bacio=liberi<2&&allaPorta().some(k=>Q[k].porta),rumore=guai()===2&&allaPorta().some(k=>Q[k].g);
-    if(con)return con+': '+(rumore?'ancora un baccano e la sala chiude.':'ora resta un posto solo.');
-    if(rumore&&bacio)return'Se arriva un baccano, o Il bacio in due per un posto solo, la sala chiude.';
-    if(rumore)return nomeG()+' ti guarda: ancora un baccano e chiude.';
-    return bacio?'Resta un posto solo: Il bacio entra in due. Se arriva, la sala chiude.':'Il bacio può portare un altro Bacio: se non ci stanno tutti, la sala chiude.';
-  }
-  if(guai()===2&&S.coda.length)return'Due baccani, ma alla porta nessuno ne fa più.';
-  if(!S.coda.length)return'Sono entrati tutti: incassa la serata.';
-  if(!S.pista.length)return'Apri la porta e guarda chi arriva.';
-  if(quiete())return'Serata tranquilla: se incassi ora, +'+QUIETE+' festa.';
-  return motivo;
+  const mancano=S.posti-S.pista.length,mancanti=mancano===1?'Ne manca uno.':'Ne mancano '+mancano+'.';
+  if(S.fine==='chiusa')return'Troppo baccano: '+nomeG()+' chiude! Stasera niente festa.';
+  if(S.fine==='vinta')return'La sala balla! Festa doppia.';
+  if(S.fine==='finita')return'I quadri sono finiti. Stasera +'+resa().f+' festa.';
+  if(lezioni===2)return'Questo quadro si muove a tempo: ha voglia di ballare. Trascinalo a destra!';
+  if(lezioni===1)return'Questo sta fermo: non ha voglia. Trascinalo a sinistra.';
+  if(!ultimo)return SALE[room].indizio+' Ne servono '+S.posti+'.';
+  if(ultimo==='balla')return'Sì, balla! '+mancanti;
+  const occhio=S.baccani===BACCANI-1?' Al prossimo '+nomeG()+' chiude.':'';
+  if(ultimo==='tardi')return'Troppo lento: baccano!'+occhio;
+  if(ultimo==='baccano')return(finto?'Andava fuori tempo':'Stava fermo')+': baccano!'+occhio;
+  if(ultimo==='serio')return'Giusto: resta al museo.';
+  return'Peccato: andava a tempo!';
 }
-let nuovaCoppia=null,prima={f:0,b:0},parteOra=false,incasso=false,portati=[],fila=0,sospeso=0;
-// la pinacoteca diventa discoteca: dal terzo quadro tutta la pista passa in Disco
-const FESTA=3;
-const inFesta=()=>S.fine!=='chiusa'&&(incasso||S.fine==='vinta'||S.pista.length>=FESTA);
-const attivo=c=>!c.usato&&!S.fine&&(Q[c.k].fuori||(Q[c.k].sbircia&&S.coda.length&&!S.occhio));
-// il rischio in parole: "2 su 7 chiudono la sala". Se dipende da chi arriva con Il bacio, e' una probabilita': "1 volta su 3 chiude"
-function quota(p,n){
-  if(p==null)return'può chiudere la sala';
-  if(p>.999)return'chiude di sicuro';
-  const k=p*n;if(Math.abs(k-Math.round(k))<1e-6)return Math.round(k)+' su '+n+(k<1.5?' chiude':' chiudono')+' la sala';
-  let a=1,b=Math.round(1/p);if(b<=10)for(b=2;b<10&&Math.abs(Math.round(p*b)/b-p)>.02;b++);
-  a=Math.max(1,Math.round(p*b));return a+(a>1?' volte su ':' volta su ')+b+' chiude';
-}
+let partenza=null;
 function render(){
-  const R=SALE[room],r=resa(),n=S.coda.length,risk=rischio(),ng=S.coda.filter(k=>Q[k].g).length;
-  $('cNotte').innerHTML=I('luna')+S.notte+'<small>/'+R.notti+'</small>';
-  $('cFesta').innerHTML=I('festa')+S.festa;$('cBig').innerHTML=I('big')+S.big;
-  for(const[id,k,v]of[['cFesta','f',S.festa],['cBig','b',S.big]]){$(id).classList.remove('su');if(v>prima[k]){void $(id).offsetWidth;$(id).classList.add('su')}prima[k]=v}
-  const d=$('dice');d.textContent=frase();d.className=S.fine==='vinta'||(nuovaCoppia&&!S.fine&&!risk.puo)?'bene':S.fine==='chiusa'||risk.puo?'male':'';
-  const azione=(t,f)=>{const b=document.createElement('button');b.className='mini';b.textContent=t;b.onclick=f;d.appendChild(b)};
-  if(S.occhio&&!S.fine)azione('Lascialo alla porta',()=>{lascia();render()});
-  if(S.scelta)azione('Annulla',()=>{S.scelta=null;render()});
-  const lumi=(n,v,ico)=>Array.from({length:n},(_,i)=>'<span class="lume'+(i<v?' on':'')+'">'+I(ico)+'</span>').join('');
-  $('guai').innerHTML='<b>Baccano</b>'+lumi(3,guai(),'guaio');$('guai').classList.toggle('allarme',risk.puo);
-  $('stelle').innerHTML='<b>Stelle</b>'+lumi(STELLE,stelle(),'stella');
-  $('strada').innerHTML='<b>Oppure</b>'+passi().map(([n,ha,serve])=>'<span'+(ha>=serve?' class="on"':'')+'>'+n+' '+ha+'/'+serve+'</span>').join('');
+  const n=S.coda.length;
+  $('cNotte').innerHTML=I('luna')+(room+1)+'<small>/'+SALE.length+'</small>';
+  $('cFesta').innerHTML=I('festa')+S.festa;$('cBig').innerHTML=I('stella')+record;
+  $('cFesta').classList.remove('su');if(S.festa>prima){void $('cFesta').offsetWidth;$('cFesta').classList.add('su')}prima=S.festa;
+  const d=$('dice');d.textContent=frase();d.className=S.fine==='vinta'||(!S.fine&&(ultimo==='balla'||ultimo==='serio'))?'bene':S.fine==='chiusa'||ultimo==='baccano'||ultimo==='tardi'?'male':'';
+  $('guai').innerHTML='<b>Baccano</b>'+Array.from({length:BACCANI},(_,i)=>'<span class="lume'+(i<guai()?' on':'')+'">'+I('guaio')+'</span>').join('');$('guai').classList.toggle('allarme',rischio().puo);
+  $('posti').innerHTML=(moltiplica()>1?'<span class="on">×'+moltiplica()+'</span>':'')+'<b>Porta</b><span>'+n+'</span><b>Pista</b><span'+(S.fine==='vinta'?' class="on"':'')+'>'+S.pista.length+'/'+S.posti+'</span>';
   // i quadri stanno nella sala (sala.js): qui si scrive solo la loro etichetta
-  Sala.mostra(inFesta(),(e,t,c,i)=>{const q=Q[c.k];e.className+=(q.g?' guaio':q.stella?' stella':'')+(disco(c)?' disco':'')+(S.scelta?' bersaglio':attivo(c)?' usa':'');
-    const v=q.stella?I('stellaK'):q.b?(vale(c,i)?vale(c,i)+I('festaK')+biglietti(c):'+'+biglietti(c))+I('bigK'):'+'+vale(c,i)+I('festaK');
-    const h='<span'+(q.b&&vale(c,i)?' class="due"':'')+'>'+v+(q.calma?'<b class="calma">calma</b>':'')+'</span>'+(disco(c)?'<b class="per2">×2</b>':'')+(R.strada.novita&&novita(c.k)?'<b class="novita">novità</b>':'');
-    if(t.innerHTML!==h)t.innerHTML=h;
-    e.setAttribute('aria-label',q.n);
-    e.onclick=()=>{const i=S.pista.indexOf(c);if(i<0)return;if(S.scelta){nuovaCoppia=null;portati=[];S.scelta.usato=true;fuori(i);dopo()}else scheda(c.k,c)}});
-  $('mazzo').innerHTML='Alla porta: '+n+(n===1?' quadro':' quadri')+(R.cieco?' · baccano ?':' · '+ng+(ng===1?' fa':' fanno')+' baccano').replace('0 fanno baccano','nessun baccano');
+  Sala.mostra(S.fine!=='chiusa',(e,t,c,i)=>{
+    const h='<span>+'+vale(c,i)+I('festaK')+'</span>';if(t.innerHTML!==h)t.innerHTML=h;
+    e.setAttribute('aria-label',Q[c.k].n);e.onclick=()=>scheda(c.k)},luci(),partenza);
   const a=$('apri'),c=$('chiudi');
-  if(S.fine){a.innerHTML='<span>Avanti</span>';a.disabled=false;c.hidden=true}
-  else{const pieno=S.pista.length>=S.posti;a.disabled=pieno||!n;
-    a.innerHTML='<span>'+I('porta')+(sospeso?'Si apre…':fila?'Entrano…':'Apri la porta')+'</span><em>'+(pieno?'pista piena':!n?'non c\'è nessuno':fila||sospeso?'tocca: più veloce':risk.puo?quota(risk.p,n):puoCalare()?'puoi perdere festa':'nessun rischio')+'</em>';
-    c.hidden=false;c.disabled=!S.pista.length;
-    c.innerHTML='<span>'+I('incassa')+'Incassa</span><em>+'+r.f+' festa'+(r.q?' (tranquilla)':r.b?' · +'+r.b+' bigl.':'')+'</em>'}
-  a.classList.toggle('rischio',!S.fine&&risk.puo);
-  if(incasso){a.disabled=true;c.disabled=true}
-  Musica.livello(S.fine==='chiusa'?0:S.pista.length);Musica.drop(S.fine==='vinta'||stelle()===2);
+  if(S.fine){a.innerHTML='<span>Avanti</span>'+(S.fine==='chiusa'?'':'<em>+'+resa().f+' festa</em>');c.hidden=true}
+  else{a.innerHTML='<span>Balla'+I('destra')+'</span>';c.hidden=false;c.innerHTML='<span>'+I('sinistra')+'Resta</span>'}
+  Musica.livello(S.fine==='chiusa'?0:S.fine==='vinta'?4:S.pista.length);Musica.drop(S.fine==='vinta');
 }
 
+/* ---- la carta da trascinare ---- */
+const PED=document.createElement('div');PED.id='battito';PED.hidden=true;$('scena').appendChild(PED);
+const C=document.createElement('div');C.id='carta';C.hidden=true;C.innerHTML='<div class="corpo-carta"><img alt="" draggable="false"><b class="si">BALLA!</b><b class="no">RESTA</b><span></span><i></i></div>';$('scena').appendChild(C);
+const CORPO=C.firstChild,IMG=CORPO.querySelector('img'),NOME=CORPO.querySelector('span'),MICCIA=CORPO.querySelector('i');
+const fermo=matchMedia('(prefers-reduced-motion:reduce)');
+let cartaK=null,carta=null,trascina=null,nata=0;
+// dx = di quanto e' spostata dal suo posto; anim = millisecondi per arrivarci (0 = subito)
+function posa(dx,anim,giu){
+  const g=Sala.geo.carta,m=fermo.matches?0:anim||0;
+  C.style.transition=m?'transform '+m+'ms ease-out,opacity '+m+'ms':'none';
+  C.style.width=g.w+'px';C.style.height=Sala.alt(g.w)+'px';
+  C.style.transform='translate('+(g.x+dx)+'px,'+(g.y+Math.abs(dx)*.08+(giu||0))+'px) rotate('+Math.max(-18,Math.min(18,dx/14))+'deg)';
+  C.querySelector('.si').style.opacity=Math.max(0,Math.min(1,dx/60));C.querySelector('.no').style.opacity=Math.max(0,Math.min(1,-dx/60));
+}
+/* il tempo, in battiti: segue la musica quando suona, altrimenti va da solo (si gioca anche a volume spento) */
+const BPM=[104,112,118,124,132];
+let battiti=0,scorso=performance.now();
+function conta(t){
+  battiti+=Math.min(100,Math.max(0,t-scorso))*BPM[room]/60000;scorso=t;
+  const f=Musica.on?Musica.battito():null;
+  if(f!=null){let d=f-battiti%1;d-=Math.round(d);battiti+=d*.12}
+  return battiti;
+}
+// quanto e' alzato il quadro (0-1) e da che parte pende
+function passo(m,b){
+  if(!m)return{su:0,lato:0};
+  const x=b*m.vel+m.sfasa,n=Math.floor(x),va=m.ogni<=1||(n+m.seme)%m.ogni===0;
+  return va?{su:Math.sin((x-n)*Math.PI)*m.amp,lato:n&1?1:-1}:{su:0,lato:0};
+}
+function danza(t){
+  requestAnimationFrame(danza);
+  const prima=battiti,b=conta(t);if(C.hidden){PED.hidden=true;return}
+  // la miccia: il tempo per decidere. Si ferma con l'aiuto o una schermata aperta, e nelle due carte di lezione
+  if(lezioni||!$('velo').hidden||!$('foglio').hidden)nata+=b-prima;
+  const resta=Math.max(0,1-(b-nata)/SALE[room].tempo);
+  MICCIA.hidden=!!lezioni;MICCIA.style.transform='scaleX('+resta.toFixed(3)+')';MICCIA.className=resta<.35?'poco':'';
+  if(!resta&&!occupato&&!S.fine){trascina=null;decidi(null,0)}
+  const p=passo(carta&&carta.moto,b),g=Sala.geo.carta,alto=Sala.alt(g.w),colpo=Math.pow(1-b%1,3);
+  CORPO.style.transform='translateY('+(-p.su*24).toFixed(1)+'px) rotate('+(p.su*p.lato*7).toFixed(2)+'deg)';
+  PED.hidden=false;PED.style.cssText='width:'+g.w*1.5+'px;height:'+g.w*.3+'px;transform:translate('+(g.x-g.w*.25)+'px,'+(g.y+alto-g.w*.2)+'px) scale('+(1+colpo*.12).toFixed(3)+');opacity:'+(.25+colpo*.75).toFixed(2);
+}
+requestAnimationFrame(danza);
+function nuovaCarta(){
+  occupato=false;
+  if(S.fine||!S.coda.length){C.hidden=true;cartaK=carta=null;return}
+  carta=S.coda[S.coda.length-1];cartaK=carta.k;nata=battiti;C.className='';IMG.src='o-'+cartaK+'.png';NOME.textContent=Q[cartaK].n;
+  C.setAttribute('aria-label',Q[cartaK].n);
+  C.hidden=false;C.style.opacity=0;posa(0,0,50);void C.offsetWidth;C.style.opacity=1;posa(0,170);
+}
+function decidi(destra,dx){
+  if(occupato||S.fine||!carta||!$('velo').hidden||!$('foglio').hidden)return;
+  Musica.avvia();
+  if(lezioni&&destra!==carta.vuole){posa(0,150);C.classList.remove('dondola');void C.offsetWidth;C.classList.add('dondola');return}
+  occupato=true;
+  const g=Sala.geo.carta,k=cartaK,W=Sala.geo.W,via=()=>{posa(-W,260);C.style.opacity=0};
+  dx=dx||(destra===null?0:destra?70:-70);finto=!carta.vuole&&!!carta.moto;const presto=battiti-nata<=PRESTO;
+  ultimo=scegli(destra,presto);giocate++;
+  if(lezioni&&!--lezioni){try{localStorage.setItem('pinacodisco-ritmo','1')}catch(e){}}
+  let poi=300;
+  if(ultimo==='balla'){
+    // la carta diventa il quadro in pista: riparte da dove l'hai lasciata
+    partenza={x:g.x+dx,y:g.y+Math.abs(dx)*.08,w:g.w};C.hidden=true;Musica.fx('evolvi');poi=900;
+  }else if(ultimo==='baccano'||ultimo==='tardi'){
+    posa(Math.sign(dx)*46,90);C.classList.add('male');Sala.reagisci('baccano');Musica.fx('shh');navigator.vibrate&&navigator.vibrate(60);setTimeout(via,520);poi=820;
+  }else if(ultimo==='serio'){
+    C.classList.add('bene');via();Musica.fx('carta','blue');poi=300;
+  }else{
+    // voleva ballare: se ne va gia' vestito da festa
+    IMG.src='d-'+k+'.png';C.classList.add('disco');posa(-50,110);Musica.fx('tempo');setTimeout(via,480);poi=800;
+  }
+  carta=ultimo==='balla'?null:carta;
+  render();partenza=null;
+  if(S.fine){blocco=Date.now()+900;if(S.fine==='vinta')setTimeout(()=>Musica.fx('apri'),500);else if(S.fine==='chiusa'){Musica.fx('perso');navigator.vibrate&&navigator.vibrate([60,40,60])}}
+  setTimeout(nuovaCarta,poi);
+}
+C.onpointerdown=e=>{if(occupato||S.fine)return;trascina={x:e.clientX,t:Date.now(),dx:0};try{C.setPointerCapture(e.pointerId)}catch(_){}};
+C.onpointermove=e=>{if(!trascina)return;trascina.dx=e.clientX-trascina.x;posa(trascina.dx)};
+C.onpointerup=C.onpointercancel=e=>{
+  if(!trascina)return;const{dx,t}=trascina;trascina=null;
+  const lontano=Math.abs(dx)>Math.min(80,Sala.geo.W*.2),svelto=Math.abs(dx)>28&&Date.now()-t<220;
+  if(e.type==='pointerup'&&(lontano||svelto))return decidi(dx>0,dx);
+  posa(0,150);
+  // un tocco senza trascinare: la carta dondola per far capire che si sposta
+  if(Math.abs(dx)<6&&!fermo.matches){C.classList.remove('dondola');void C.offsetWidth;C.classList.add('dondola')}
+};
+addEventListener('keydown',e=>{if(e.key==='ArrowRight')decidi(true);else if(e.key==='ArrowLeft')decidi(false)});
+new ResizeObserver(()=>{if(!C.hidden&&!trascina&&!occupato)posa(0)}).observe($('scena'));
+
 /* ---- il foglio dal basso ---- */
-function foglio(html){if(fermaFila())render();const f=$('foglio');f.hidden=false;f.firstElementChild.innerHTML=html;f.firstElementChild.scrollTop=0;return f}
+function foglio(html){const f=$('foglio');f.hidden=false;f.firstElementChild.innerHTML=html;f.firstElementChild.scrollTop=0;return f}
 const chiudiFoglio=()=>{$('foglio').hidden=true};
 $('foglio').onclick=e=>{if(e.target===$('foglio'))chiudiFoglio()};
 addEventListener('keydown',e=>{if(e.key==='Escape')chiudiFoglio()});
-function scheda(k,c){
-  const q=Q[k],usa=c&&attivo(c);
-  const f=foglio('<div class="doppia"><figure><img src="o-'+k+'.png" alt=""><figcaption>Di giorno</figcaption></figure><figure><img src="d-'+k+'.png" alt=""><figcaption>Di notte</figcaption></figure></div><h3>'+q.n+'</h3><p>'+q.e+'.</p>'+(c&&disco(c)?'<p>Coppia Disco: stasera raccoglie di più.</p>':'')+
-    (usa?'<button class="tasto due" id="fUsa">'+(q.fuori?'Fai uscire un quadro':'<span>'+I('occhio')+'Guarda alla porta</span>')+'</button>':c&&c.usato?'<p>Già usato stasera.</p>':'')+
-    '<button class="tasto scuro" id="fOk">Chiudi</button>');
-  $('fOk').onclick=chiudiFoglio;
-  if(usa)$('fUsa').onclick=()=>{chiudiFoglio();if(q.fuori)S.scelta=c;else{c.usato=true;S.occhio=true}render()};
-}
-function contenuto(){
-  const n={};S.coda.forEach(k=>n[k]=(n[k]||0)+1);
-  const m=S.coda.length;
-  foglio('<h3>Ancora alla porta</h3>'+(m&&SALE[room].cieco?'<p>'+(m===1?'Resta 1 quadro':'Restano '+m+' quadri')+'. Qui non sai quali.</p>':m?'<div class="conto">'+Object.keys(n).map(k=>'<figure class="'+(Q[k].g?'g':'')+'"><img src="o-'+k+'.png" alt="'+Q[k].n+'"><figcaption>×'+n[k]+'</figcaption></figure>').join('')+'</div><p>Entrano in ordine casuale. Il bordo rosso fa baccano.</p>':'<p>Sono entrati tutti.</p>')+'<button class="tasto scuro" id="fOk">Chiudi</button>');
+function scheda(k){
+  foglio('<div class="doppia"><figure><img src="o-'+k+'.png" alt=""><figcaption>Di giorno</figcaption></figure><figure><img src="d-'+k+'.png" alt=""><figcaption>Di notte</figcaption></figure></div><h3>'+Q[k].n+'</h3><p>Balla in pista.</p><button class="tasto scuro" id="fOk">Chiudi</button>');
   $('fOk').onclick=chiudiFoglio;
 }
 function aiuto(){
-  foglio('<h3>Come si gioca</h3><div class="passi"><div>'+I('porta').replace('class="i"','class="i" style="background:#ffd23f"')+'Apri la porta: i quadri entrano uno dopo l\'altro. La fila si ferma da sola quando rischi qualcosa.</div><div>'+I('festa')+'Incassa quando vuoi. La festa compra quadri. Se la sala chiude ne perdi metà.</div><div>'+I('big')+'I biglietti comprano posti. In bottega, un solo acquisto a notte.</div><div>'+I('guaio')+'Al terzo baccano, o se Il bacio non trova posto per due, la sala chiude. Il tasto diventa rosso e ti dice quanto rischi.</div><div>'+I('stella')+'Vinci con 3 capolavori in pista. Ogni sala ha anche una seconda strada: la leggi sotto le stelle.</div><div>'+I('luna')+'Tre quadri o più senza baccano: serata tranquilla, +3 festa.</div><div>'+I('suono').replace('class="i"','class="i" style="background:#a3369b"')+'Dal terzo quadro parte la musica e la pista passa in Disco. Due quadri uguali valgono il doppio.</div></div><button class="tasto" id="fOk">Ho capito</button>');
-  $('fOk').onclick=chiudiFoglio;
+  const inCorso=S.sale.length||giocate;
+  foglio('<h3>Come si gioca</h3><div class="passi"><div>'+I('destra').replace('class="i"','class="i" style="background:#ffd23f"')+'Il quadro si muove a tempo? Ha voglia di ballare: trascinalo a destra.</div><div>'+I('sinistra').replace('class="i"','class="i" style="background:#6fd3c8"')+'Sta fermo o va fuori tempo? A sinistra.</div><div>'+I('guaio')+'Decidi prima che finisca la miccia. Al terzo baccano la sala chiude.</div><div>'+I('stella')+'Riempi la pista: festa doppia. Risposte veloci di fila valgono di più.</div></div>'+
+    '<div class="fila">'+(inCorso?'<button class="tasto scuro" id="fDaCapo">Ricomincia</button>':'')+'<button class="tasto" id="fOk">Ho capito</button></div>');
+  $('fOk').onclick=chiudiFoglio;if(inCorso)$('fDaCapo').onclick=()=>{chiudiFoglio();partita()};
 }
 
-/* ---- mosse ---- */
-function dopo(){
-  if(S.fine==='vinta'){Musica.fx('apri');aperte=Math.max(aperte,room+1);scrivi(aperte)}
-  else if(S.fine==='chiusa'){Musica.fx('perso');navigator.vibrate&&navigator.vibrate([60,40,60])}
-  else if(rischio().puo){Musica.fx('shh');navigator.vibrate&&navigator.vibrate(40)}
-  render();
-}
-let ultimo=0,blocco=0;
-/* la fila: un tocco apre la porta e i quadri entrano uno dopo l'altro, finche' l'ingresso dopo non mette a rischio
-   qualcosa (siFerma, in logica.js). Un altro tocco sul tasto fa entrare subito il prossimo; toccare la sala, un quadro o Incassa ferma tutto. */
-const PASSO={entra:800,parte:2200,balla:1480,insieme:170},ATTESA=780;
-function fermaFila(){
-  if(!fila&&!sospeso)return false;
-  clearTimeout(fila);clearTimeout(sospeso);if(sospeso){Sala.suspense(false);Musica.piano(false)}fila=sospeso=0;return true;
-}
-function ingresso(inFila){
-  const era=rischio().puo,n=S.pista.length,gia=new Set(S.pista.filter(disco).map(c=>c.k));apri();const arrivati=S.pista.slice(n).map(c=>c.k);if(!arrivati.length)return;
-  portati=Q[arrivati[0]].porta?arrivati.slice(1):[];
-  const nasce=S.pista.find(c=>disco(c)&&!gia.has(c.k));nuovaCoppia=nasce&&!S.fine?nasce.k:null;parteOra=!S.fine&&n<FESTA&&S.pista.length>=FESTA;if(nuovaCoppia||parteOra)setTimeout(()=>Musica.fx('evolvi'),120);
-  const ora=rischio().puo;
-  if(!S.fine&&!(ora&&!era))Musica.fx('carta',Q[S.pista[S.pista.length-1].k].g?'red':'blue');
-  if(!siFerma())fila=setTimeout(()=>{fila=0;ingresso(true)},(parteOra?PASSO.parte:S.pista.length>=FESTA?PASSO.balla:PASSO.entra)+portati.length*PASSO.insieme);
-  // chi sta toccando in fretta non deve aprire per sbaglio una porta rischiosa, ne' saltare il finale
-  blocco=S.fine?Date.now()+700:inFila&&ora?Date.now()+600:0;
-  dopo();
-}
+/* ---- tasti ---- */
 $('apri').onclick=()=>{
-  const ora=Date.now();if(ora-ultimo<250||ora<blocco)return;ultimo=ora;   // niente doppi tocchi per sbaglio
-  if(S.fine==='chiusa')return panchina();if(S.fine==='vinta')return finale(true);
-  if(incasso)return;
-  if(fermaFila())return ingresso(true);
-  // c'e' un rischio e non si sa chi arriva: il gioco rallenta
-  const r=rischio();
-  if(r.puo&&r.p!==1){nuovaCoppia=null;parteOra=false;sospeso=setTimeout(()=>{fermaFila();ingresso()},ATTESA);Sala.suspense(true);Musica.piano(true);return render()}
-  ingresso();
+  if(Date.now()<blocco)return;Musica.avvia();
+  if(S.fine)return dopoSerata(chiudiSerata());
+  decidi(true);
 };
-$('scena').onclick=()=>{if(fermaFila())render()};
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&fermaFila())render()});
-$('chiudi').onclick=()=>{if(incasso||Date.now()-ultimo<350)return;fermaFila();portati=[];nuovaCoppia=null;parteOra=false;
-  // ultimo ballo: la pista si accende anche se era ancora mezza vuota, poi si va in bottega
-  const gia=!Sala.daAccendere();incasso=true;render();Musica.fx(gia?'scudo':'evolvi');
-  setTimeout(()=>{incasso=false;const r=chiudiSerata();if(S.fine==='vinta')return dopo();if(S.notte>=SALE[room].notti)return finale(false);negozio(r)},gia?600:1300)};
-$('mazzo').onclick=contenuto;
-$('strada').onclick=()=>{const s=SALE[room].strada;foglio('<h3>'+s.nome+'</h3><p>'+s.testo+'</p><p>'+s.nota+'</p><p>Vinci così, oppure con '+STELLE+' capolavori in pista.</p><button class="tasto scuro" id="fOk">Chiudi</button>');$('fOk').onclick=chiudiFoglio};
+$('chiudi').onclick=()=>decidi(false);
 const suonoIco=()=>{$('audio').innerHTML=I(Musica.on?'suono':'muto');$('audio').setAttribute('aria-label',Musica.on?'Spegni la musica':'Accendi la musica')};
 $('audio').onclick=()=>{Musica.avvia();Musica.volume(!Musica.on);suonoIco()};
-$('mappa').innerHTML=I('sale');suonoIco();
-$('mappa').onclick=()=>{
-  if(S.notte===1&&!S.pista.length)return mappa();
-  foglio('<h3>Lasci la sala?</h3><p>La partita in corso va persa.</p><div class="fila"><button class="tasto scuro" id="fNo">Resta</button><button class="tasto" id="fSi">Esci</button></div>');
-  $('fNo').onclick=chiudiFoglio;$('fSi').onclick=()=>{chiudiFoglio();mappa()};
-};
+$('mappa').innerHTML=I('sale');$('mappa').setAttribute('aria-label','Come si gioca');suonoIco();
+$('mappa').onclick=aiuto;
+$('cNotte').setAttribute('aria-label','Sala');$('cBig').setAttribute('aria-label','Record');
+// la riga sotto la sala: baccano a sinistra, porta e pista a destra
+$('stelle').id='posti';$('strada').hidden=true;$('mazzo').hidden=true;
 
 /* ---- schermate ---- */
-function velo(html){fermaFila();const v=$('velo');v.hidden=false;v.innerHTML=html;return v}
-function domani(){S.notte++;serata();portati=[];Sala.azzera();parteOra=false;$('velo').hidden=true;render()}
-const prezzo=(costo,ha,ico,az)=>'<button class="tasto" data-az="'+az+'"'+(ha>=costo?'':' disabled')+' aria-label="Compra per '+costo+'"><span>'+I(ico)+costo+'</span></button>';
-function negozio(r){
-  const st=SALE[room].strada,quanti=n=>n?' ×'+n:'',fin=k=>copie(k)>=COPIE;
-  const compraK=k=>fin(k)?'<button class="tasto" disabled>Ne hai '+COPIE+'</button>':prezzo(Q[k].costo,S.speso?-1:S.festa,'festaK',k);
-  const figura=k=>'<button class="fig" data-q="'+k+'" aria-label="Guarda '+Q[k].n+'"><img src="d-'+k+'.png" alt="">'+(st.novita&&novita(k)&&!copie(k)?'<b class="novita">novità</b>':'')+'</button>';
-  const B=S.offerta,vecchio=$('velo').querySelector('.corpo'),y=r&&r.resta&&vecchio?vecchio.scrollTop:0;
-  const v=velo('<div class="testa bassa"><div class="insegna"><h1>Bottega</h1><div class="chip" aria-label="Festa">'+I('festa')+S.festa+'</div><div class="chip" aria-label="Biglietti">'+I('big')+S.big+'</div></div>'+
-    '<p>'+(r?'+'+r.f+' festa'+(r.b?', +'+r.b+(r.b>1?' biglietti':' biglietto'):''):'Niente incasso')+'. '+(S.speso?'Per stanotte basta così.':'Scegli una cosa sola.')+'</p></div>'+
-    '<div class="corpo bottega"><p class="scelta strada">Vinci con <b>'+STELLE+' capolavori</b>, oppure: <b>'+st.testo[0].toLowerCase()+st.testo.slice(1)+'</b>'+(st.banca?' Ora ne hai '+S.festa+'.':'')+'</p><div class="fissi">'+
-    B.filter(k=>Q[k].stella).map(k=>'<div class="merce oro"><div>'+figura(k)+compraK(k)+'</div><strong>'+Q[k].n+quanti(copie(k))+'</strong><small>'+(Q[k].g?'fa baccano':'non fa baccano')+'</small></div>').join('')+
-    '<div class="merce"><div><div class="fig quanti">'+S.posti+'</div>'+(S.posti<MAXPOSTI?prezzo(costoPosto(),S.speso?-1:S.big,'bigK','posto'):'')+'</div><strong>'+(S.posti<MAXPOSTI?'Un posto in più':'Posti al completo')+'</strong><small>ora sono '+S.posti+'</small></div></div>'+
-    '<h2>In vetrina stanotte</h2>'+B.filter(k=>!Q[k].stella).map(k=>'<div class="merce lunga">'+figura(k)+'<div><strong>'+Q[k].n+quanti(copie(k))+'</strong><small>'+Q[k].e+'</small></div>'+compraK(k)+'</div>').join('')+'</div>'+
-    '<div class="piede"><button class="tasto due" data-az="via"><span>'+I('luna')+'Notte '+(S.notte+1)+' di '+SALE[room].notti+'</span></button></div>');
-  v.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>scheda(b.dataset.q));
-  v.querySelector('.corpo').scrollTop=y;
-  v.querySelectorAll('[data-az]').forEach(b=>b.onclick=()=>{const a=b.dataset.az;if(a==='via')return domani();a==='posto'?allarga():compra(a);Musica.fx('tempo');render();negozio({...(r||{f:0,b:0}),resta:true})});
+function velo(html){const v=$('velo');v.hidden=false;v.innerHTML=html;return v}
+function entraSala(i){room=i;serata();if(!i&&lezioni){lezioni=2;lezione()}Sala.azzera();incasso=false;ultimo=null;blocco=0;$('velo').hidden=true;render();Sala.muovi();nuovaCarta()}
+// fra una sala e l'altra: quanto e' entrato, e chi aspetta nella prossima
+function dopoSerata(r){
+  C.hidden=true;render();
+  if(room>=SALE.length-1)return finale();
+  const prossima=room+1;
+  velo('<div class="corpo"><div class="centro"><p>Sala '+(room+1)+' di '+SALE.length+'</p><h1>'+(r?'+'+r.f+' festa':'Sala chiusa')+'</h1><p>'+(r?(r.piena?'La sala balla: festa doppia! ':'')+'Da parte: '+S.festa+'.':'Niente festa stasera. Da parte: '+S.festa+'.')+'</p>'+ritratto(prossima)+'<p>Ora tocca a '+SALE[prossima].nome+'.<br>'+SALE[prossima].indizio+'</p></div></div>'+
+    '<div class="piede"><button class="tasto" id="via">Sala '+(prossima+1)+'</button></div>');
+  $('via').onclick=()=>entraSala(prossima);
 }
-function panchina(){
-  const tipi=[...new Set(S.pista.map(c=>c.k))];
-  const v=velo('<div class="testa"><h1>Sala chiusa</h1><p>Un quadro va in deposito: domani non viene. Quale?</p></div><div class="corpo"><div class="griglia">'+tipi.map(k=>'<div class="merce"><img class="q" src="o-'+k+'.png" alt=""><strong>'+Q[k].n+'</strong><small>'+Q[k].e+'</small><button class="tasto" data-k="'+k+'">In deposito</button></div>').join('')+'</div></div>');
-  v.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{S.panchina=b.dataset.k;if(S.notte>=SALE[room].notti)return finale(false);negozio(null)});
+function finale(){
+  const nuovoRecord=S.festa>record,ballano=S.pieni.filter(Boolean).length;if(nuovoRecord){record=S.festa;scrivi(record)}
+  velo('<div class="corpo"><div class="centro">'+ritratto(4,SALE[4].pose.ballo[0])+'<p>'+(ballano===SALE.length?'Tutto il museo balla!':ballano+(ballano===1?' sala':' sale')+' su '+SALE.length+(ballano===1?' balla':' ballano'))+'</p><h1>'+S.festa+' festa</h1><div class="conti">'+SALE.map((R,i)=>'<span class="'+(S.sale[i]==null?'no':S.pieni[i]?'si':'')+'"><b>'+(i+1)+'</b>'+(S.sale[i]==null?'chiusa':'+'+S.sale[i])+'</span>').join('')+'</div><p>'+(nuovoRecord?'Nuovo record!':'Record: '+record+'.')+'</p></div></div>'+
+    '<div class="piede"><button class="tasto" id="via">Rigioca</button></div>');
+  $('via').onclick=partita;
 }
-function finale(vinta){
-  const ultima=room===4;
-  velo('<div class="corpo"><div class="centro">'+ritratto(room)+'<h1>'+(vinta?(ultima?'Il museo balla!':'La sala balla!'):'La festa è finita')+'</h1><p>'+(vinta?(S.via===2?SALE[room].strada.nome+', alla notte '+S.notte+'.':'Tre capolavori alla notte '+S.notte+'.'):SALE[room].notti+' notti, ma nessuna delle due strade è arrivata in fondo.')+'</p></div></div>'+
-    '<div class="piede">'+(vinta&&ultima?'':'<button class="tasto scuro" id="sale">Le sale</button>')+'<button class="tasto" id="poi">'+(vinta?(ultima?'Le sale':'Prossima sala'):'Riprova')+'</button></div>');
-  $('poi').onclick=()=>vinta?(ultima?mappa():entraSala(room+1)):entraSala(room);if($('sale'))$('sale').onclick=mappa;
+function partita(){room=0;S=nuovo();prima=0;giocate=0;entraSala(0)}
+
+function copertina(){
+  velo('<div class="corpo"><div class="centro">'+ritratto(0)+'<h1>Pinacodisco</h1><p>Di giorno museo, di notte club.</p>'+(record?'<p>Record: '+record+' festa.</p>':'')+'</div></div><div class="piede"><button class="tasto" id="via">Gioca</button></div>');
+  $('via').onclick=()=>{Musica.avvia();$('velo').hidden=true;Sala.muovi();nuovaCarta()};
 }
-function entraSala(i){
-  fermaFila();portati=[];room=i;S=nuovo();serata();Sala.azzera();parteOra=false;incasso=false;nuovaCoppia=null;prima={f:0,b:0};render();
-  const R=SALE[i];
-  velo('<div class="corpo"><div class="centro"><p>Sala '+(i+1)+' di 5</p>'+ritratto(i)+'<h1>'+R.nome+'</h1><p>'+R.regola+'</p><p>Hai '+R.notti+' notti e due strade per vincere.</p><div class="strade"><div>'+I('stella')+STELLE+' capolavori in pista</div><em>oppure</em><div>'+I('festa')+R.strada.testo+'</div></div></div></div><div class="piede"><button class="tasto scuro" id="indietro">Indietro</button><button class="tasto" id="via">Entra</button></div>');
-  $('via').onclick=()=>{Musica.avvia();$('velo').hidden=true;Sala.muovi()};$('indietro').onclick=mappa;
-}
-function mappa(){
-  const v=velo('<div class="testa"><h1>Pinacodisco</h1><p>Di giorno museo, di notte club.</p></div><div class="corpo">'+SALE.map((R,i)=>{const ok=i<=aperte,vinta=i<aperte;
-    return'<button class="sala'+(vinta?' vinta':ok?'':' chiusa')+'" data-s="'+i+'"'+(ok?'':' disabled')+'>'+ritratto(i)+'<div><strong>'+(i+1)+'. '+R.nome+'</strong><small>'+(ok?R.regola:'Vinci la sala prima')+'</small></div>'+(vinta?I('stella'):ok?I('porta').replace('class="i"','class="i" style="background:#ffd23f"'):'')+'</button>'}).join('')+
-    '</div><div class="piede"><button class="tasto scuro" id="come">Come si gioca</button></div>');
-  v.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>entraSala(+b.dataset.s));$('come').onclick=aiuto;
-}
-room=0;S=nuovo();serata();render();mappa();
+room=0;S=nuovo();serata();if(lezioni)lezione();render();copertina();

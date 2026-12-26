@@ -1,8 +1,9 @@
 const $=id=>document.getElementById(id);
 /* ---- la sala: stanza, luci, guardasala e quadri in pista ----
    Le regole stanno in logica.js, i testi e i tasti in ui.js. Qui c'e' solo quello che si vede nella sala.
-   ui.js chiama Sala.mostra(balla,vesti) a ogni render: la sala confronta la pista con i quadri che ha gia'
-   e decide chi entra dalla porta, chi si trasforma e chi se ne va.
+   ui.js chiama Sala.mostra(balla,vesti,luci,da) a ogni render: la sala confronta la pista con i quadri che ha gia'
+   e decide chi entra, chi si trasforma e chi se ne va. Chi entra parte da dove il giocatore ha lasciato la carta (da),
+   diventa Disco li' davanti e poi va al suo posto. In basso resta libero lo spazio per la carta da trascinare (geo.carta).
    Ogni quadro ha un copione, cioe' una fila di passi (vai davanti, resta, muta, torna al posto). Se il
    giocatore apre di nuovo la porta, i copioni in corso accelerano: non si aspetta mai. */
 const Sala=(()=>{
@@ -19,7 +20,7 @@ const Sala=(()=>{
 
   /* ---- dove stanno i quadri ---- */
   // di solito i primi due stanno in fondo, ai lati del guardasala; se la sala e' bassa conviene meno file e piu' larghe
-  const RIGHE={4:[[2,2]],5:[[2,3]],6:[[2,4]],7:[[2,2,3],[3,4]],8:[[2,3,3],[4,4]],9:[[2,3,4],[4,5]],10:[[2,4,4],[5,5]]};
+  const RIGHE={3:[[2,1]],4:[[2,2]],5:[[2,3]],6:[[2,4],[3,3]],7:[[3,4],[2,2,3]],8:[[2,3,3],[4,4]],9:[[2,3,4],[4,5]],10:[[2,4,4],[5,5]]};
   const BORDO=3,FRA=12,LATO=9;
   let geo={W:1,H:1,posti:[],s:1};
   const alt=w=>(w-2*BORDO)*4/3+2*BORDO+geo.ET,scala=(R,i)=>1-.09*(R.length-1-i);
@@ -27,13 +28,16 @@ const Sala=(()=>{
     const W=sc.clientWidth,H=sc.clientHeight,n=Math.max(S.posti,S.pista.length),coro=S.fine==='vinta'&&room===4;
     const s=Math.max(W/256,H/260),sotto=14,fumetto=coro?(basso.matches?66:84):basso.matches?50:62;
     geo={W,H,s,ox:(W-256*s)/2,oy:(H-260*s)*.78,ET:basso.matches?18:22,posti:[],coro};
+    // la carta da trascinare sta davanti, in basso; finche' la serata e' aperta la pista le lascia il posto
+    const cw=Math.round(Math.min(W*.42,(H*.44-geo.ET-6)*.75+6)),ch=alt(cw);geo.carta={x:(W-cw)/2,y:H-10-ch,w:cw};
+    const riserva=S.fine?0:ch+10;
     const largo=R=>{
       const alto=coro?H*.42:R.length>2&&basso.matches?66:fumetto;
-      let w=(H-sotto-alto-R.length*(geo.ET-2)-FRA*(R.length-1))/(4/3*R.reduce((a,_,i)=>a+scala(R,i),0));
+      let w=(H-sotto-riserva-alto-R.length*(geo.ET-2)-FRA*(R.length-1))/(4/3*R.reduce((a,_,i)=>a+scala(R,i),0));
       R.forEach((c,i)=>{const via=!coro&&i===0&&c===2?76:0;w=Math.min(w,(W-2*LATO-(c-1)*8-via)/(c*scala(R,i)))});
       return Math.min(w,128)};
     const scelte=coro?[n<=5?[n]:[n>>1,n-(n>>1)]]:RIGHE[n]||[[2,n-2]],R=scelte.reduce((a,b)=>largo(b)>largo(a)*1.04?b:a),w=largo(R);
-    let y=H-sotto;const righe=[];
+    let y=H-sotto-riserva;const righe=[];
     for(let i=R.length-1;i>=0;i--){const q=Math.floor(w*scala(R,i));y-=alt(q);righe[i]={y,w:q,c:R[i]};y-=FRA}
     // se avanza spazio la prima fila sale, senza lasciare il pavimento: cosi' il guardasala si vede anche con un quadro davanti
     const fondo=righe[0],aiLati=!coro&&fondo.c===2;
@@ -59,37 +63,34 @@ const Sala=(()=>{
   /* ---- i quadri ---- */
   let viste=new Map(),uscenti=[],piastre=[],acceso=false,lume=0,festaDa=0,buio=null,palla=0,lampo=null,bagliore=0,reaz=null,attesa=false,ombra=0,allarme=false;
   const ora=()=>performance.now();
-  function crea(c){
+  function crea(c,da){
     const e=document.createElement('button'),k=document.createElement('canvas'),t=document.createElement('div');
     k.width=150;k.height=200;t.className='et';e.append(k,t);
     const x=k.getContext('2d');x.imageSmoothingEnabled=false;
-    return{c,e,t,x,p:0,meta:0,vel:1,copione:[],r:porta(),l:new Float32Array(300),stato:'',vista:false,seme:Math.random()*999|0,davanti:false};
+    return{c,e,t,x,p:0,meta:0,vel:1,copione:[],r:da||porta(),l:new Float32Array(300),stato:'',vista:false,seme:Math.random()*999|0,davanti:false};
   }
   const recita=(v,passi)=>{v.vel=1;v.copione=passi};
   const alPosto=v=>()=>geo.posti[S.pista.indexOf(v.c)]||v.r;
-  function mostra(balla,vesti){
+  function mostra(balla,vesti,luci=balla,da){
     disponi();allarme=rischio().puo;
     const t=ora(),nuove=[];
-    for(const c of S.pista)if(!viste.has(c)){const v=crea(c);viste.set(c,v);nuove.push(v)}
+    for(const c of S.pista)if(!viste.has(c)){const v=crea(c,da);viste.set(c,v);nuove.push(v)}
     for(const[c,v]of viste)if(!S.pista.includes(c)){viste.delete(c);uscenti.push(v);v.e.disabled=true;recita(v,[{d:300,r:porta,poi:()=>{v.e.remove();uscenti=uscenti.filter(u=>u!==v)}}])}
-    const lista=S.pista.map(c=>viste.get(c)),parte=balla&&!acceso;
+    const lista=S.pista.map(c=>viste.get(c)),parte=luci&&!acceso;
     // chi deve ancora diventare Disco: con la musica appena partita tutta la pista, dopo solo chi entra
     let gruppo=balla?lista.filter(v=>!v.meta):nuove.slice();
     const mossi=new Set(gruppo);
-    if(gruppo.length===3&&parte&&nuove.length)gruppo=[gruppo[0],gruppo[2],gruppo[1]]; // chi fa partire la musica sta al centro
-    const n=gruppo.length,inizio=parte?(nuove.length?760:460):0;
     gruppo.forEach((v,j)=>{
-      const entra=nuove.includes(v),r=()=>davanti(j,n),giro=(n===3&&parte?[1,0,2][j]:j)*140;v.davanti=true;
-      if(balla){v.meta=1;
-        recita(v,parte?[{d:entra?70:40},{d:entra?340:280,r},{d:inizio-(entra?410:320)+giro},{d:520,a:1},{d:incassa()?2500:620-giro},{d:240,r:alPosto(v)}]
-          :[{d:entra?70+j*170:0},{d:entra?320:240,r},{d:260},{d:460,a:1},{d:incassa()?2500:300},{d:220,r:alPosto(v)}]);
-      }else recita(v,[{d:70+j*170},{d:320,r},{d:S.fine==='chiusa'?900:480},{d:220,r:alPosto(v)}]);
+      v.davanti=true;
+      // chi ha voglia di ballare torna al centro, diventa Disco sotto gli occhi di tutti e va al suo posto
+      if(balla){v.meta=1;recita(v,[{d:150,r:()=>geo.carta},{d:460,a:1},{d:240},{d:220,r:alPosto(v)}])}
+      else recita(v,[{d:70+j*170},{d:320,r:()=>geo.carta},{d:S.fine==='chiusa'?900:480},{d:220,r:alPosto(v)}]);
     });
     if(!balla)lista.forEach((v,i)=>{if(v.meta){v.meta=0;mossi.add(v);recita(v,[{d:240+i*50},{d:420,a:0},{d:200,r:alPosto(v)}])}});
     if(mossi.size)for(const v of lista)if(!mossi.has(v)&&v.copione.length)v.vel=3;
-    if(parte){festaDa=t+inizio;if(!calmo.matches)buio={da:t+(nuove.length?200:60),su:t+inizio}}
-    if(!balla)buio=null;
-    acceso=balla;
+    if(parte){festaDa=t+420;if(!calmo.matches)buio={da:t+40,su:t+420}}
+    if(!luci)buio=null;
+    acceso=luci;
     if(nuove.length){
       const u=nuove.map(v=>Q[v.c.k]),tipo=u.some(q=>q.g)?'baccano':'entra';
       reaz={tipo,da:t};bagliore=1;
@@ -106,6 +107,8 @@ const Sala=(()=>{
   function azzera(){viste.clear();uscenti=[];piastre=[];P.innerHTML='';acceso=false;lume=0;palla=0;festaDa=0;buio=lampo=reaz=null;bagliore=ombra=0;attesa=false}
   // prima di un ingresso rischioso: la sala si abbassa, la porta trema di luce e il guardasala sta in guardia
   function suspense(si){attesa=si;muovi()}
+  // il guardasala salta su quando un quadro fa baccano senza entrare in pista
+  function reagisci(tipo){const t=ora();reaz={tipo,da:t};lampo={da:t,col:tipo==='baccano'?'#ff5a4a':'#6fd3c8'};muovi()}
 
   // le tessere: il quadro gira a pezzetti, come una palla a specchi, dall'alto in basso
   const TURNO=Array.from({length:300},(_,i)=>{const x=i%15,y=i/15|0;return(y/19*.62+Math.abs(x-7)/7*.14+((i*7919)%101)/101*.24)*.62}),DURA=.38;
@@ -237,5 +240,5 @@ const Sala=(()=>{
   new ResizeObserver(()=>{if(typeof S!=='undefined'&&S){disponi();if(piastre.length===geo.posti.length)posaPiastre();muovi()}}).observe(sc);
   // a chi manca ancora la versione Disco (per l'ultimo ballo)
   const daAccendere=()=>S.pista.some(c=>{const v=viste.get(c);return!v||v.p<1});
-  return{mostra,azzera,muovi,suspense,daAccendere,get viste(){return[...viste.values()].map(v=>({k:v.c.k,p:v.p,w:v.r.w-2*BORDO,x:v.r.x,y:v.r.y,davanti:v.davanti,fermo:!v.copione.length}))},get geo(){return geo},get luce(){return{lume,palla}}};
+  return{mostra,azzera,muovi,suspense,reagisci,alt:w=>alt(w),daAccendere,get viste(){return[...viste.values()].map(v=>({k:v.c.k,p:v.p,w:v.r.w-2*BORDO,x:v.r.x,y:v.r.y,davanti:v.davanti,fermo:!v.copione.length}))},get geo(){return geo},get luce(){return{lume,palla}}};
 })();

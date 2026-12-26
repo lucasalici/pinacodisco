@@ -177,3 +177,39 @@ h2{font-weight:400;font-size:22px;color:#8fb0aa;flex:none}
 .lunga .tasto{width:64px}
 @media (max-height:700px){.testa.bassa h1{font-size:28px}.fig{width:39px;height:52px}.fig.quanti{font-size:28px}.bassa+.corpo{gap:6px}.bassa~.piede{padding-bottom:calc(10px + env(safe-area-inset-bottom))}.bassa~.piede .tasto{min-height:46px}}
 @media (max-width:340px){.fissi .merce{padding:5px 2px}.fissi .fig{display:none}.tasto em{font-size:16px}.tasto{padding:0}footer .tasto span{gap:5px}}
+
+/* ---- la carta da trascinare ---- */
+#carta{position:absolute;left:0;top:0;z-index:21;touch-action:none;cursor:grab;transform-origin:50% 100%;will-change:transform}
+.corpo-carta{width:100%;height:100%;display:flex;flex-direction:column;border:4px solid #c9953f;background:#efe0bc;color:#24101a;box-shadow:0 6px 0 #000a;transform-origin:50% 100%;will-change:transform}
+#battito{position:absolute;left:0;top:0;z-index:20;border-radius:50%;border:4px solid #ffd23f;background:#ffd23f55;pointer-events:none}
+#carta img{width:100%;flex:1;min-height:0;display:block;object-fit:cover;background:#24101a;pointer-events:none}
+#carta span{flex:none;height:22px;display:flex;align-items:center;justify-content:center;font-size:19px;white-space:nowrap;overflow:hidden;padding:0 3px}
+#carta b{position:absolute;top:12px;font-weight:400;font-size:26px;line-height:28px;padding:1px 8px;border:3px solid #24101a;opacity:0;pointer-events:none}
+#carta .si{left:8px;background:#f59cc0;transform:rotate(-12deg)}
+#carta .no{right:8px;background:#6fd3c8;transform:rotate(12deg)}
+#carta i{position:absolute;left:0;top:0;width:100%;height:8px;background:#ffd23f;transform-origin:0 50%;pointer-events:none}
+#carta i.poco{background:#ff5a4a}
+#carta i[hidden]{display:none}
+#carta.male .corpo-carta{border-color:#ff5a4a;background:#ff9477}
+#carta.male{animation:trema .5s steps(6)}
+#carta.male img{filter:sepia(1) hue-rotate(-40deg) saturate(2.2) brightness(.9)}
+#carta.bene .corpo-carta{border-color:#6fd3c8}
+#carta.disco .corpo-carta{border-color:#f59cc0;background:#f59cc0}
+#carta.male b,#carta.bene b,#carta.disco b{opacity:0!important}
+#carta.dondola{animation:dondola .5s ease-in-out}
+@keyframes trema{20%{margin-left:-7px}40%{margin-left:7px}60%{margin-left:-5px}80%{margin-left:4px}}
+@keyframes dondola{25%{margin-left:22px;rotate:4deg}70%{margin-left:-22px;rotate:-4deg}}
+footer #chiudi{order:-1}
+#posti{gap:6px}
+#posti span{background:#0b1418;border:2px solid #2b4448;padding:3px 8px}
+#posti span.on{background:#8a3b8f;border-color:#f59cc0}
+#posti b+span+b{margin-left:4px}
+.conti{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.conti span{display:flex;flex-direction:column;align-items:center;min-width:52px;background:#1b302d;border:3px solid #3f6268;padding:5px 6px;font-size:21px}
+.conti span.si{border-color:#f59cc0;background:#3a2140}
+.conti span.no{color:#8fb0aa;font-size:18px}
+.conti b{font-weight:400;color:#8fb0aa;font-size:16px}
+@media (max-height:700px){#carta span{height:18px;font-size:16px}#carta b{font-size:21px;line-height:22px;top:8px}}
+@media (max-width:340px){#stato b{font-size:17px}.lume{width:24px;height:24px}}
+#stato:has(#posti .on) #guai b{display:none}
+@media (max-width:360px){#guai b{display:none}#posti{gap:4px}#posti span{padding:3px 6px}}

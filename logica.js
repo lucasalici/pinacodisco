@@ -1,114 +1,88 @@
+/* ---- Pinacodisco, le regole ----
+   Un quadro alla volta si presenta alla porta. A destra se ha voglia di ballare, a sinistra se no.
+   Si capisce da come si muove: chi ha voglia va a tempo di musica. Chi sta fermo, o va fuori tempo, non ne ha.
+   Di sala in sala l'indizio e' piu' difficile: movimento piccolo, finti che vanno fuori tempo, salti ogni tanto.
+   - destra e aveva voglia: diventa Disco ed entra in pista. Ogni quadro in pista vale uno piu' del precedente.
+   - destra e non aveva voglia: baccano. Al terzo baccano il guardasala chiude e la festa della serata e' persa.
+   - sinistra e non aveva voglia: giusto, +1 festa.
+   - sinistra e aveva voglia: peccato, niente festa.
+   - nessuna risposta in tempo: la fila protesta, e' baccano.
+   Risposte giuste e veloci di fila moltiplicano la festa (x2 dopo tre, x3 dopo sei).
+   Se la pista si riempie la sala balla e la festa della serata raddoppia. Se i quadri finiscono prima, si tiene quello che c'e'.
+   Una partita sono cinque sale. Conta la festa messa da parte in tutto. */
 const Q={
- orecchino:{n:"L'orecchino",f:1,costo:3,e:'+1 festa'},
- lattaia:{n:'La lattaia',b:1,costo:3,e:'+1 biglietto'},
- onda:{n:'La grande onda',f:2,g:1,costo:3,e:'+2 festa, ma fa baccano'},
- goulue:{n:'La Goulue',f:3,g:1,costo:5,e:'+3 festa, ma fa baccano'},
- sorpresa:{n:'Sorpresa!',primo:1,g:1,costo:4,e:'+4 festa se entra per primo, se no +2. Fa baccano'},
- bacio:{n:'Il bacio',f:2,porta:1,costo:4,e:'+2 festa. Si porta dietro un altro quadro: se non ci sta, la sala chiude'},
- ninfee:{n:'Ninfee',f:1,calma:1,costo:6,e:'+1 festa e calma un baccano'},
- venere:{n:'La Venere',f:1,fuori:1,costo:5,e:'+1 festa. Una volta a serata fa uscire un quadro'},
- gioconda:{n:'La Gioconda',coro:1,costo:5,e:'+2 festa per ogni quadro che fa baccano in pista'},
- vertumno:{n:'Vertumno',f:1,sbircia:1,costo:4,e:'+1 festa. Una volta a serata mostra chi è alla porta: puoi lasciarlo fuori'},
- urlo:{n:"L'urlo",g:1,costo:4,val:()=>S.pista.length,e:'+1 festa per ogni quadro in pista. Fa baccano'},
- girasoli:{n:'I girasoli',f:1,b:1,costo:6,e:'+1 festa e +1 biglietto'},
- meninas:{n:'Las Meninas',costo:4,val:i=>i===S.posti-1?5:1,e:"+5 festa se occupa l'ultimo posto, se no +1"},
- ronda:{n:'La ronda di notte',costo:5,val:i=>S.pista.length-1-i,e:'+1 festa per ogni quadro entrato dopo di lei'},
- ermellino:{n:"La dama con l'ermellino",costo:4,val:i=>i>0&&Q[S.pista[i-1].k].g?4:1,e:'+4 festa se entra subito dopo un baccano, se no +1'},
- viandante:{n:'Il viandante',costo:4,val:()=>S.pista.length<=3?4:1,e:'+4 festa se in pista siete al massimo in tre, se no +1'},
- notte:{n:'Notte stellata',stella:1,costo:11,e:'Capolavoro: vale una stella'},
- adamo:{n:'Creazione di Adamo',stella:1,g:1,costo:8,e:'Capolavoro: vale una stella, ma fa baccano'}};
-// mazzo iniziale vario: una sola coppia, cosi' il Disco e' un colpo raro o una scelta in bottega
-const INIZIO=['lattaia','lattaia','orecchino','onda','goulue','sorpresa','bacio','vertumno','gioconda'];
-const VETRINA=4; // quadri normali esposti ogni notte, oltre ai due capolavori
-// strada: il secondo modo di vincere, diverso in ogni sala. Le voci devono valere tutte insieme, nella stessa serata.
-//   banca = festa da parte (vale quando incassi) - quadri = in pista - novita = quadri diversi che non erano nel mazzo iniziale
-//   coppie = coppie Disco - diversi = quadri diversi, capolavori esclusi - festa = festa della serata
+ orecchino:{n:"L'orecchino di perla"},
+ lattaia:{n:'La lattaia'},
+ bacio:{n:'Il bacio'},
+ ninfee:{n:'Ninfee'},
+ venere:{n:'La Venere'},
+ gioconda:{n:'La Gioconda'},
+ vertumno:{n:'Vertumno'},
+ girasoli:{n:'I girasoli'},
+ meninas:{n:'Las Meninas'},
+ ermellino:{n:"La dama con l'ermellino"},
+ viandante:{n:'Il viandante'},
+ notte:{n:'Notte stellata'},
+ onda:{n:'La grande onda'},
+ goulue:{n:'La Goulue'},
+ sorpresa:{n:'Sorpresa!'},
+ urlo:{n:"L'urlo"},
+ ronda:{n:'La ronda di notte'},
+ adamo:{n:'La creazione di Adamo'}};
+const TUTTI=Object.keys(Q),INIZIO=TUTTI; // sala.js carica le immagini di tutti i quadri
+// posti = quadri che servono in pista; scorta = quanti con voglia in piu'; seri = quanti senza voglia.
+// tempo = battiti per decidere: se scadono e' baccano.
+// moto: amp = quanto si muove chi ha voglia; raro = fa un salto ogni tanti battiti (quota = quanti di loro);
+//       finti = quanti fra quelli senza voglia si muovono lo stesso, fuori tempo o in controtempo
 const SALE=[
- {nome:'Il Signor Silenzio',notti:11,strada:{nome:'Un po\' alla volta',banca:85,testo:'Metti da parte 85 festa.',nota:'Vale appena incassi. Quello che spendi in bottega non conta più, e se la sala chiude ne perdi metà.'},posti:5,extra:0,cieco:false,quieta:true,regola:'Nessuna regola in più.',bottega:['notte','adamo','orecchino','onda','ninfee','venere','gioconda','goulue','vertumno','lattaia','girasoli','viandante','ronda','urlo'],pose:{via:0,fermo:1,avviso:2,chiude:2,ballo:[4,5]}},
- {nome:'La Signora Non-Toccare',notti:10,strada:{nome:'Facce nuove',quadri:8,novita:3,testo:'8 quadri in pista, con 3 novità diverse.',nota:'Le novità sono i quadri che non avevi all\'inizio. Valgono anche i capolavori.'},posti:4,extra:0,cieco:false,quieta:true,regola:'Si parte con 4 posti soltanto.',bottega:['notte','adamo','orecchino','lattaia','ninfee','vertumno','bacio','venere','sorpresa','onda','meninas','viandante','ermellino','girasoli'],pose:{via:2,fermo:2,avviso:3,chiude:0,ballo:[5,6]}},
- {nome:'Il Cordone Rosso',notti:10,strada:{nome:'A due a due',quadri:8,coppie:2,testo:'8 quadri in pista, con 2 coppie Disco.',nota:'Una coppia Disco sono due quadri uguali. Due capolavori uguali non fanno coppia.'},posti:5,extra:1,cieco:false,quieta:true,regola:'Ogni posto in più costa 1 biglietto in più.',bottega:['notte','adamo','orecchino','ninfee','venere','sorpresa','gioconda','goulue','bacio','vertumno','meninas','ermellino','urlo','ronda'],pose:{via:0,fermo:0,avviso:3,chiude:1,ballo:[7,8]}},
- {nome:'Niente Flash',notti:10,strada:{nome:'Foto di gruppo',diversi:8,festa:16,testo:'8 quadri diversi in pista e 16 festa in una serata.',nota:'I capolavori non contano fra gli otto.'},posti:5,extra:0,cieco:true,quieta:true,regola:'Non sai chi fa baccano alla porta.',bottega:['notte','adamo','onda','vertumno','venere','goulue','ninfee','sorpresa','lattaia','orecchino','girasoli','ronda','viandante','urlo'],pose:{via:0,fermo:0,avviso:3,chiude:8,ballo:[11,12]}},
- {nome:'Il Direttore',notti:11,strada:{nome:'La grande serata',festa:24,testo:'24 festa in una sola serata.',nota:'Conta la festa che vedi sul tasto Incassa.'},posti:5,extra:0,cieco:false,quieta:false,regola:'Con lui non c\'è il premio per la serata tranquilla.',bottega:['notte','adamo','orecchino','lattaia','onda','goulue','sorpresa','bacio','ninfee','venere','gioconda','vertumno','urlo','girasoli','meninas','ronda','ermellino','viandante'],pose:{via:0,fermo:0,avviso:3,chiude:6,ballo:[11,12]}}];
-const STELLE=3,MAXPOSTI=10,COPIE=2,QUIETE=3,QUIETE_MIN=3;
+ {nome:'Il Signor Silenzio',posti:3,scorta:3,seri:3,tempo:8,moto:{amp:.8,raro:1,quota:0,finti:.34},indizio:'A tempo: balla. Fuori tempo: no.',pose:{via:0,fermo:1,avviso:2,chiude:2,ballo:[4,5]}},
+ {nome:'La Signora Non-Toccare',posti:4,scorta:3,seri:3,tempo:7,moto:{amp:.4,raro:1,quota:0,finti:.5},indizio:'Qui si muovono appena: guarda bene.',pose:{via:2,fermo:2,avviso:3,chiude:0,ballo:[5,6]}},
+ {nome:'Il Cordone Rosso',posti:5,scorta:2,seri:4,tempo:6,moto:{amp:.55,raro:1,quota:0,finti:.75},indizio:'Tanti finti e poco tempo.',pose:{via:0,fermo:0,avviso:3,chiude:1,ballo:[7,8]}},
+ {nome:'Niente Flash',posti:6,scorta:2,seri:5,tempo:8,moto:{amp:.7,raro:3,quota:1,finti:.8},indizio:'Qui saltano solo ogni tanto: aspetta.',pose:{via:0,fermo:0,avviso:3,chiude:8,ballo:[11,12]}},
+ {nome:'Il Direttore',posti:7,scorta:1,seri:5,tempo:6,moto:{amp:.42,raro:2,quota:.5,finti:1},indizio:'Tutto insieme. Occhio al ritmo!',pose:{via:0,fermo:0,avviso:3,chiude:6,ballo:[11,12]}}];
+const BACCANI=3,PIENA=2,PRESTO=4; // PRESTO = entro quanti battiti una risposta conta come veloce
 let S,room=0;
-const nuovo=()=>({notte:1,festa:0,big:0,posti:SALE[room].posti,mazzo:INIZIO.slice(),comprati:{},panchina:null,coda:[],pista:[],perso:0,speso:false,offerta:[],fine:null,perche:null,scelta:null,occhio:false,via:0});
 const mischia=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-function serata(){S.coda=S.mazzo.slice();if(S.panchina)S.coda.splice(S.coda.indexOf(S.panchina),1);mischia(S.coda);S.pista=[];S.fine=S.perche=S.scelta=null;S.occhio=false;S.speso=false;S.perso=0;S.offerta=['notte','adamo',...mischia(SALE[room].bottega.filter(k=>!Q[k].stella)).slice(0,VETRINA)]}
-const conta=k=>S.pista.filter(c=>c.k===k).length;
-const guai=()=>Math.max(0,S.pista.filter(c=>Q[c.k].g).length-S.pista.filter(c=>Q[c.k].calma).length);
-const stelle=()=>S.pista.filter(c=>Q[c.k].stella).length;
-// coppia Disco: due (o piu') quadri uguali in pista passano in Disco e raccolgono il doppio
-const disco=c=>!Q[c.k].stella&&conta(c.k)>1;
-const rumorosi=()=>S.pista.filter(c=>Q[c.k].g).length;
-function vale(c,i){const q=Q[c.k];const v=q.val?q.val(i):q.coro?2*rumorosi():q.primo?(i===0?4:2):(q.f||0);return disco(c)?v*2:v}
-const biglietti=c=>(Q[c.k].b||0)*(disco(c)?2:1);
-// serata tranquilla: almeno tre quadri e nessun baccano, il premio per chi si ferma
-const quiete=()=>SALE[room].quieta&&S.pista.length>=QUIETE_MIN&&guai()===0?QUIETE:0;
-const resa=()=>({f:S.pista.reduce((t,c,i)=>t+vale(c,i),0)+quiete(),b:S.pista.reduce((t,c)=>t+biglietti(c),0),q:quiete()});
-// sala chiusa: se ne va anche meta' della festa messa da parte
-function serraSala(perche){S.fine='chiusa';S.perche=perche;S.perso=Math.ceil(S.festa/2);S.festa-=S.perso}
-const costoPosto=()=>S.posti-3+SALE[room].extra;
-// a che punto e' la seconda strada: [nome, quanto c'e', quanto serve]
-const novita=k=>!INIZIO.includes(k);
-const tipi=f=>new Set(S.pista.map(c=>c.k).filter(f)).size;
-function passi(){
-  const s=SALE[room].strada,p=[];
-  if(s.banca)p.push(['da parte',S.festa,s.banca]);
-  if(s.quadri)p.push(['quadri',S.pista.length,s.quadri]);
-  if(s.novita)p.push(['novità',tipi(novita),s.novita]);
-  if(s.coppie)p.push(['coppie',tipi(k=>!Q[k].stella&&conta(k)>1),s.coppie]);
-  if(s.diversi)p.push(['diversi',tipi(k=>!Q[k].stella),s.diversi]);
-  if(s.festa)p.push(['festa',resa().f,s.festa]);
-  return p;
+// S.festa e' la festa messa da parte; S.sale l'incasso di ogni sala (null = chiusa), S.pieni dice quali sale hanno ballato
+function nuovo(){return{festa:0,sale:[],pieni:[],posti:SALE[room].posti,coda:[],pista:[],baccani:0,stasera:0,fila:0,fine:null}}
+// il movimento di un quadro: null = sta fermo. vel = battiti suoi per ogni battito di musica, sfasa = ritardo in battiti
+function movimento(vuole,finto){
+  const m=SALE[room].moto,seme=Math.random()*60|0;
+  if(vuole)return{amp:m.amp,vel:1,sfasa:0,ogni:Math.random()<m.quota?m.raro:1,seme};
+  if(!finto)return null;
+  const tipo=m.raro>1&&Math.random()<.5?{vel:1,sfasa:.5,ogni:m.raro}:{vel:Math.random()<.5?.75:1.3,sfasa:Math.random(),ogni:1};
+  return{amp:m.amp,...tipo,seme};
 }
-const stradaFatta=()=>!SALE[room].strada.banca&&passi().every(p=>p[1]>=p[2]);
-// incassando adesso si arriva alla festa da parte che serve?
-const bancaVicina=()=>{const b=SALE[room].strada.banca;return!!b&&S.pista.length>0&&S.festa+resa().f>=b};
-function vinci(via){S.fine='vinta';S.via=via}
-function esito(){if(guai()>=3)serraSala('guai');else if(stelle()>=STELLE)vinci(1);else if(stradaFatta())vinci(2)}
-function entra(){
-  const k=S.coda.pop();S.pista.push({k,usato:false});S.occhio=false;
-  if(Q[k].porta&&S.coda.length){ if(S.pista.length>=S.posti){serraSala('piena');return} entra() }
+function serata(){
+  const R=SALE[room],k=mischia(TUTTI.slice()),si=R.posti+R.scorta,finti=Math.round(R.seri*R.moto.finti);
+  S.posti=R.posti;S.pista=[];S.baccani=0;S.stasera=0;S.fila=0;S.fine=null;
+  S.coda=mischia(k.slice(0,si+R.seri).map((k,i)=>{const vuole=i<si;return{k,vuole,moto:movimento(vuole,i-si<finti)}}));
 }
-function apri(){
-  if(S.fine||S.pista.length>=S.posti||!S.coda.length)return;
-  S.scelta=null;entra();if(!S.fine)esito();
+// la prima volta: in cima alla fila un quadro che vuole ballare, subito dopo uno fermo
+function lezione(){
+  const a=S.coda.findIndex(c=>c.vuole),uno=S.coda.splice(a,1)[0],b=S.coda.findIndex(c=>!c.vuole&&!c.moto),due=S.coda.splice(b,1)[0];
+  uno.moto={amp:1.2,vel:1,sfasa:0,ogni:1,seme:0};S.coda.push(due,uno);
 }
-function fuori(i){S.pista.splice(i,1);S.scelta=null;esito()}
-function lascia(){S.coda.pop();S.occhio=false}
-// nel mazzo non piu' di due copie dello stesso quadro; un solo acquisto a notte (quadro o posto)
-const copie=k=>S.mazzo.filter(x=>x===k).length;
-function compra(k){const q=Q[k];if(S.speso||S.festa<q.costo||copie(k)>=COPIE)return;S.speso=true;S.festa-=q.costo;S.comprati[k]=(S.comprati[k]||0)+1;S.mazzo.push(k)}
-function allarga(){const c=costoPosto();if(S.speso||S.big<c||S.posti>=MAXPOSTI)return;S.speso=true;S.big-=c;S.posti++}
-function chiudiSerata(){const r=resa();S.festa+=r.f;S.big+=r.b;S.panchina=null;const b=SALE[room].strada.banca;if(b&&S.festa>=b)vinci(2);return r}
-/* ---- il rischio del prossimo ingresso ----
-   Qui le regole non cambiano: si guarda soltanto che cosa puo' succedere se si apre la porta adesso. */
-// probabilita' che la sala chiuda: n quadri alla porta, p sono Il bacio, g fanno baccano; l posti liberi, u baccano in pista.
-// Il bacio porta un secondo quadro: chiude se il posto non c'e', oppure se chi arriva con lui chiude.
-const chiude=(n,p,g,l,u)=>n<1?0:((u>=2?g:0)+(p&&n>1?p*(l<2?1:chiude(n-1,p-1,g,l-1,u)):0))/n;
-const chiudeDa=(fila,l,u)=>chiude(fila.length,fila.filter(k=>Q[k].porta).length,fila.filter(k=>Q[k].g).length,l,u);
-// chi puo' essere alla porta. Nella sala cieca si ragiona su tutto il mazzo, mai su chi resta: cosi' neppure la fila che si ferma
-// lo rivela. Fa eccezione Il bacio, che se e' gia' in pista lo vedono tutti.
-function allaPorta(){if(!SALE[room].cieco)return S.coda;let b=S.pista.filter(c=>Q[c.k].porta).length;return S.mazzo.filter(k=>!Q[k].porta||b--<=0)}
-// puo = il prossimo ingresso puo' chiudere la sala; p = con che probabilita', oppure null dove la regola della sala lo nasconde
-function rischio(){
-  const n=S.coda.length,l=S.posti-S.pista.length,u=guai(),cieco=SALE[room].cieco;
-  if(S.fine||l<1||!n)return{puo:false,p:0};
-  if(S.occhio){
-    const q=Q[S.coda[n-1]],resto=S.coda.slice(0,-1),p=q.g?+(u>=2):q.porta&&n>1?(l<2?1:chiudeDa(resto,l-1,u)):0;
-    return{puo:p>0,p:cieco&&p>0&&p<1?null:p};
-  }
-  const p=chiudeDa(allaPorta(),l,u);return{puo:p>0,p:cieco&&p>0?null:p};
+const guai=()=>S.baccani;
+const piena=()=>S.pista.length>=S.posti;
+const moltiplica=()=>1+Math.min(2,Math.floor(S.fila/3));
+const vale=c=>c.v;
+const disco=()=>false; // sala.js lo chiede per il colore del lampo
+const resa=()=>({f:S.fine==='chiusa'?0:piena()?S.stasera*PIENA:S.stasera,piena:piena()});
+// il quadro alla porta va a destra (balla) o a sinistra (resta). Risponde: 'balla', 'baccano', 'serio' o 'perso'.
+// destra = null: il tempo e' scaduto ('tardi')
+function scegli(destra,presto){
+  if(S.fine||!S.coda.length)return null;
+  const c=S.coda.pop();let esito;
+  if(destra===null){S.fila=0;S.baccani++;esito='tardi'}else if(destra===c.vuole){
+    if(presto)S.fila++;
+    const v=(destra?room+1+S.pista.length:1)*moltiplica();S.stasera+=v;
+    if(destra){S.pista.push({k:c.k,v});esito='balla'}else esito='serio';
+  }else{S.fila=0;if(destra){S.baccani++;esito='baccano'}else esito='perso'}
+  S.fine=S.baccani>=BACCANI?'chiusa':piena()?'vinta':S.coda.length?null:'finita';
+  return esito;
 }
-// il prossimo ingresso puo' far scendere la festa che si incasserebbe ora? (serata tranquilla, Il viandante)
-function puoCalare(){
-  if(S.fine||!S.pista.length||S.pista.length>=S.posti||!S.coda.length)return false;
-  const ora=resa().f,prova=fila=>[...new Set(fila)].some(k=>{
-    S.pista.push({k,usato:false});
-    const resto=fila.slice();resto.splice(resto.indexOf(k),1);
-    const r=Q[k].porta&&resto.length?S.pista.length<S.posti&&prova(resto):resa().f<ora;
-    S.pista.pop();return r});
-  return prova(S.occhio?S.coda.slice(-1):allaPorta());
-}
-// un tocco fa entrare i quadri uno dopo l'altro; la fila si ferma quando c'e' qualcosa da decidere
-const siFerma=()=>!!S.fine||S.occhio||!!S.scelta||S.pista.length>=S.posti||!S.coda.length||rischio().puo||bancaVicina()||puoCalare();
+// si chiude la serata: quello che c'e' va da parte. A sala chiusa non si incassa niente.
+function chiudiSerata(){const r=S.fine==='chiusa'?null:resa();S.sale[room]=r?r.f:null;S.pieni[room]=!!(r&&r.piena);if(r)S.festa+=r.f;return r}
+// ancora un baccano e la sala chiude?
+const rischio=()=>({puo:!S.fine&&S.baccani>=BACCANI-1});

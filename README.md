@@ -1,4 +1,4 @@
-[![Tre momenti del gioco: i quadri entrano nel museo, cambiano a tessere e diventano Disco](anteprima.png)](https://lucasalici.github.io/pinacodisco/)
+[![Tre momenti del gioco: un quadro da trascinare, la pista che si riempie e la sala che balla](anteprima.png)](https://lucasalici.github.io/pinacodisco/)
 
 # Pinacodisco
 
@@ -10,17 +10,15 @@ C'è una pinacoteca ribelle che vuole diventare una discoteca e far festa. Servo
 
 ## Come si gioca
 
-Apri la porta e i quadri del tuo mazzo entrano uno dopo l'altro, in ordine casuale. La fila si ferma da sola quando rischi qualcosa, e il tasto ti dice quanto. Dal terzo quadro parte la musica: la sala si spegne, scendono le palle a specchi e i quadri passano nella loro versione Disco.
+Un quadro alla volta si presenta alla porta. Se ha voglia di ballare trascinalo a destra, se no a sinistra. Si capisce da come si muove: chi ha voglia va a tempo di musica, chi sta fermo o va fuori tempo non ne ha.
 
-Puoi continuare o fermarti e incassare. Alcuni quadri fanno baccano: al terzo il guardasala chiude la sala e la serata è persa.
+Hai pochi battiti per decidere. Uno sbaglio a destra o il tempo scaduto fanno baccano: al terzo il guardasala chiude la sala. Se riempi la pista la sala balla e la festa della serata raddoppia.
 
-Fra una notte e l'altra c'è la bottega, dove fai un solo acquisto: un quadro nuovo o un posto in più in pista.
-
-Le sale sono cinque, ognuna con il suo guardasala e la sua regola. Si vincono in due modi: con tre capolavori in pista nella stessa serata, oppure con la seconda strada, che cambia da sala a sala.
+Le sale sono cinque. Di sala in sala il tempo stringe e l'indizio si fa più difficile.
 
 ## I quadri
 
-Sono 18, dalla Gioconda all'Urlo, ognuno con un effetto diverso e due versioni: l'originale e quella Disco.
+Sono 18, dalla Gioconda all'Urlo, con due versioni: l'originale e quella Disco.
 
 ## Com'è fatto
 
@@ -35,11 +33,11 @@ Per provarlo senza connessione basta scaricare la cartella e aprire `index.html`
 - `o-*.png` e `d-*.png`: i quadri originali e Disco
 - da `s1` a `s5`: le cinque sale e i loro guardasala
 
-Il gioco è ancora in lavorazione: mancano la prima notte guidata, un finale più ricco e brani più lunghi.
+Il gioco è ancora in lavorazione: mancano un finale più ricco e brani più lunghi.
 
 ## Crediti
 
-L'idea di partenza viene da *Party House*, uno dei giochi di *UFO 50*: ogni ospite della festa, qui, è un quadro.
+La prima versione partiva da *Party House*, uno dei giochi di *UFO 50*: ogni ospite della festa, qui, è un quadro.
 
 Il carattere è Jersey 15, con licenza SIL Open Font License (file [jersey-OFL.txt](jersey-OFL.txt)).
 

@@ -1,10 +1,12 @@
-![Tre momenti del gioco: i quadri entrano nel museo, cambiano a tessere e diventano Disco](anteprima.png)
+[![Tre momenti del gioco: i quadri entrano nel museo, cambiano a tessere e diventano Disco](anteprima.png)](https://lucasalici.github.io/pinacodisco/)
 
 # Pinacodisco
 
 ### Di giorno museo, di notte club
 
 C'è una pinacoteca ribelle che vuole diventare una discoteca e far festa. Servono le giuste opere d'arte e un pizzico di strategia.
+
+**[Gioca a Pinacodisco](https://lucasalici.github.io/pinacodisco/)**
 
 ## Come si gioca
 
@@ -24,7 +26,7 @@ Sono 18, dalla Gioconda all'Urlo, ognuno con un effetto diverso e due versioni: 
 
 È un gioco web in pixel art, pensato per lo smartphone in verticale. HTML, CSS e JavaScript, senza librerie e senza niente da compilare. Il suono è generato dal codice con la Web Audio API.
 
-Per provarlo basta scaricare la cartella e aprire `index.html`.
+Per provarlo senza connessione basta scaricare la cartella e aprire `index.html`.
 
 - `logica.js`: le regole, i quadri e le sale
 - `sala.js`: la sala, le luci, il guardasala e la trasformazione dei quadri
@@ -48,5 +50,11 @@ Ogni progetto parte da idee mie. Poi le propongo a diverse intelligenze artifici
 Le scelte editoriali e la direzione artistica restano sempre mie. E anche il gusto nel realizzare qualcosa che, da solo, non sarei riuscito a fare.
 
 Le AI mi servono per provare, discutere e costruire.
+
+## Licenza
+
+Tutti i diritti riservati. Il codice si può leggere su GitHub, ma codice, versioni Disco dei quadri, sale e guardasala non si possono copiare né riutilizzare senza il mio permesso.
+
+I dipinti originali sono di pubblico dominio. Il carattere Jersey 15 segue la sua licenza.
 
 Un progetto di [Luca Salici](https://www.lucasalici.it/).

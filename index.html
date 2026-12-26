@@ -121,6 +121,8 @@ div.casella{background:#0f6059;box-shadow:inset 0 0 0 2px #2a9d90}
 .piani li{position:relative;display:grid;grid-template-columns:1fr 44px;gap:5px 10px;align-items:center;padding:7px 10px 9px 12px;border-radius:18px;background:var(--scuro);color:var(--crema);box-shadow:0 0 0 3px var(--crema),0 0 0 6px var(--scuro)}
 .piani li.ora{background:var(--blu)}
 .piani li.chiuso{opacity:.62}
+.piani li[data-sali]{cursor:pointer}
+.piani li[data-sali]:active{transform:translateY(3px)}
 .piani li b{font:400 18px/21px var(--titoli);color:var(--oro)}
 .piani .sale{grid-column:1;display:flex;gap:7px}
 .piani .sale span{flex:1;border-radius:99px;font:400 15px/22px var(--titoli);text-align:center;box-shadow:inset 0 0 0 2px #fff0d280}
@@ -484,8 +486,9 @@ function daCapo(){SALITA={n:0,quadri:[]};salva()}
 function conti(){
   const n=SALITA.n,c=CONTI.salita;
   const stato=i=>i<n?'fatto':i===n?'ora':'chiuso';
-  $('piani').innerHTML='<li class="boss '+(n>=FINE?'fatto':n>=9?'ora':'chiuso')+'"><b>Il Direttore</b><small>Tre prove di fila</small></li>'+[2,1,0].map(p=>{const P=PIANI[p],st=n>=p*3+3?'fatto':n>=p*3?'ora':'chiuso';
-    return'<li class="fila '+st+'"><b>'+P.nome+'</b><div class="sale">'+[0,1,2].map(j=>'<span class="'+stato(p*3+j)+'">'+(p+1)+'-'+(j+1)+'</span>').join('')+'</div><img src="'+(st==='fatto'?'d-':'o-')+P.img+'.webp" alt="" draggable="false"></li>'}).join('');
+  const tocca=' data-sali role="button" tabindex="0"';
+  $('piani').innerHTML='<li class="boss '+(n>=FINE?'fatto':n>=9?'ora':'chiuso')+'"'+(n>=9&&n<FINE?tocca:'')+'><b>Il Direttore</b><small>Tre prove di fila</small></li>'+[2,1,0].map(p=>{const P=PIANI[p],st=n>=p*3+3?'fatto':n>=p*3?'ora':'chiuso';
+    return'<li class="fila '+st+'"'+(st==='ora'?tocca:'')+'><b>'+P.nome+'</b><div class="sale">'+[0,1,2].map(j=>'<span class="'+stato(p*3+j)+'">'+(p+1)+'-'+(j+1)+'</span>').join('')+'</div><img src="'+(st==='fatto'?'d-':'o-')+P.img+'.webp" alt="" draggable="false"></li>'}).join('');
   $('sali').textContent=n>=FINE?'In discoteca':n>=9?'Dal Direttore':n?'Sala '+SALE[n].nome:'Entra';
   $('salite').textContent=c&&c.g?'Salite: '+c.g+', in cima: '+(c.v||0):'';
   $('azzera').hidden=!(c&&c.g||Album.quante);$('azzera').textContent='Azzera tutto';
@@ -1027,6 +1030,7 @@ function mostra(v){
   suonoSchermata(v);
   if(v==='menu')conti();else APRI[v]();
 }
+addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('li[data-sali]')){e.preventDefault();sali()}});
 document.addEventListener('click',e=>{
   const c=sel=>e.target.closest(sel);
   if(c('[data-audio]'))return tastoMusica();

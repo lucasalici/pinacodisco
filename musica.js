@@ -163,13 +163,21 @@ const Musica=(()=>{
       o.connect(l);l.connect(g);g.connect(out);o.start(t);o.stop(t+dur+.1)});
   }
   const pronto=()=>ctx&&ctx.state==='running';
+  // prove: gli strati cambiano subito sotto il dito, senza aspettare il battito
+  function adesso(){if(!nastro||!pronto())return;const t=ctx.currentTime;livelli(t);const n=drop?5:Math.max(0,strati-spento);porta.Q.value=n?.5:1.1;porta.frequency.setTargetAtTime([950,5200,9500,18000,18000,18000][n],t,n?.05:.12)}
+  // prove: a schermo spento o app in secondo piano tace tutto
+  document.addEventListener('visibilitychange',()=>{if(!ctx)return;if(document.hidden)ctx.suspend();else ctx.resume()});
   // distanza dal battere più vicino, in frazione di battito (0 = perfetto)
   function battito(){if(!pronto())return null;const l=SEDICI()*4,lat=(ctx.outputLatency||ctx.baseLatency||0),t0=nastro&&nastro.room===room?nastro.t0:next-step%4*SEDICI();const x=((ctx.currentTime-lat-t0)/l)%1;return x<0?x+1:x}
   const suoni={
-    carta(c){const t=ctx.currentTime,G=GIRI[room],b=voci((step>>7?G.b:G.a)[(step>>4)%4]);(c==='red'?[0,1,2]:c==='blue'?[2,1]:[1,2,0]).forEach((k,i)=>nota(hz(b[k]+12),t+i*.055,.18,c==='blue'?'triangle':'square',c==='blue'?.2:.08,4500,true))},
+    carta(c){const t=battere(0,1),G=GIRI[room],b=voci((step>>7?G.b:G.a)[(step>>4)%4]);(c==='red'?[0,1,2]:c==='blue'?[2,1]:[1,2,0]).forEach((k,i)=>nota(hz(b[k]+12),t+i*.055,.18,c==='blue'?'triangle':'square',c==='blue'?.2:.08,4500,true))},
     tempo(){const t=ctx.currentTime;soffio(t,.14,.4,1500,'bandpass');nota(1568,t,.16,'triangle',.18,8000,true)},
     shh(){const t=ctx.currentTime;soffio(t,.75,.5,4200,'bandpass');filtro.frequency.cancelScheduledValues(t);filtro.frequency.setValueAtTime(420,t+.05);filtro.frequency.exponentialRampToValueAtTime(18000,t+1.4)},
     riaccende(){const t=ctx.currentTime,[b]=soffio(t,.45,.3,700,'bandpass');b.frequency.exponentialRampToValueAtTime(8000,t+.4);const v=voci(accordo(ctx.currentTime));[...v,...v.map(x=>x+12),v[0]+24].forEach((m,i)=>nota(hz(m),t+i*.055,.4,'square',.08,6500,true))},
+    // prove: il trenino che si allunga sale di nota in nota
+    passo(n){const t=battere(0,1),v=voci(accordo(t));nota(hz(v[n%3]+12+12*Math.min(2,Math.floor(n/3))),t,.16,'triangle',.2,7000,true)},
+    // prove: il guardasala si insospettisce
+    occhio(){const t=ctx.currentTime;nota(hz(88),t,.07,'square',.09,5000);nota(hz(93),t+.11,.09,'square',.09,5000)},
     scudo(){const t=ctx.currentTime;[72,79].forEach((m,i)=>nota(hz(m),t+i*.07,.3,'triangle',.2,6000,true))},
     colpo(i){const t=ctx.currentTime;cassa(t,.9);nota(hz(60+i*5),t,.2,'square',.1,3000)},
     apri(){const t=ctx.currentTime;[60,64,67,72,76,79,84].forEach((m,i)=>nota(hz(m),t+i*.05,.35,'square',.08,6000,true))},
@@ -186,7 +194,7 @@ const Musica=(()=>{
     noia(){if(nastro){soffio(ctx.currentTime,.09,.25,1200,'bandpass');return frena(.95,true)}const t=ctx.currentTime;rallenta(t,.75,.16);filtro.frequency.cancelScheduledValues(t);filtro.frequency.setValueAtTime(6000,t);filtro.frequency.exponentialRampToValueAtTime(260,t+.7);filtro.frequency.setValueAtTime(260,t+.95);filtro.frequency.exponentialRampToValueAtTime(18000,t+1.9)},
     perso(){if(nastro){frena(1.9,false);const t=ctx.currentTime;nastri.gain.setValueAtTime(0,t+3.2);nastri.gain.linearRampToValueAtTime(1,t+4.6);soffio(t+1.95,.05,.25,900,'bandpass');return}const t=ctx.currentTime;zitto=t+3.2;rallenta(t+.05,1.5,.2);soffio(t+1.45,.05,.2,900,'bandpass')}
   };
-  return{BPM,avvia,battito,pronto,
+  return{BPM,avvia,battito,pronto,adesso,
     fx(n,x){if(pronto()&&on)suoni[n](x)},
     livello(n){strati=Math.max(0,Math.min(4,n))},su(){strati=Math.min(4,strati+1)},giu(n=1){strati=Math.max(0,strati-n)},
     spegni(n){spento=n},

@@ -5,7 +5,7 @@ let record=leggi(),prima=0,occupato=false,blocco=0,ultimo=null,giocate=0,preso='
 // le prime due carte insegnano la mossa: si accetta solo quella giusta
 const imparato=()=>{try{return localStorage.getItem('pinacodisco-ritmo')==='1'}catch(e){return false}};
 let lezioni=3; // tre carte a ogni apertura: chi prende in mano il telefono di un altro impara comunque
-const ritratto=(i,posa=0,c='')=>'<div class="ritratto '+c+'" data-g="'+i+'" style="background-image:url(g'+(i+1)+'.png);background-position:'+posa*POSE.passo+'% 0"></div>';
+const ritratto=(i,posa=0,c='')=>'<div class="ritratto '+c+'" data-g="'+i+'" style="background-image:var(--g'+(i+1)+');background-position:'+posa*POSE.passo+'% 0"></div>';
 // la parete a fasce delle schermate piene: colori dall'esterno verso l'interno
 // la forma e' quella della sala (FORME in sala.js); senza sala, gli archi
 const parete=(col,alto=372,forma=0)=>{const n=col.length,p=318/n;return'<svg class="parete" aria-hidden="true" viewBox="0 0 390 700" preserveAspectRatio="xMidYMax slice">'+col.map((c,i)=>{const F=Sala.FORME[forma](i,{W:390,H:700,g:72,passo:p,n,C:alto,c:{x:195,y:300}});return'<path '+(F.riempi?'fill="'+c+'"':'fill="none" stroke="'+c+'" stroke-width="'+F.s+'"')+' d="'+F.d+(forma?'':'H900')+'"/>'}).join('')+'</svg>'};
@@ -50,7 +50,8 @@ function motivo(c){
 }
 function targhetta(){
   let t='',detto=true;
-  if(lezioni===3)t='Atterra con le luci: va a destra';
+  if(!arrivata)t='Arriva un quadro…';
+  else if(lezioni===3)t='Atterra con le luci: va a destra';
   else if(lezioni===2)t='Sta fermo: guastafeste, a sinistra';
   else if(lezioni===1)t='Atterra a luci spente: finge! A sinistra';
   else if(room<4&&(!ultimo||ripasso||carta.prova))t=SALE[room].indizio;
@@ -104,6 +105,7 @@ const fermo=matchMedia('(prefers-reduced-motion:reduce)');
 const SOGLIA=()=>Math.min(80,Sala.geo.W*.2),timbro=d=>d<=0?0:d<SOGLIA()?d/SOGLIA()*.55:1;
 // la lezione e la carta di prova non hanno fretta
 const calma=()=>lezioni||(carta&&carta.prova);
+let arrivata=true; // l'immagine della carta c'e': prima il tempo non corre e non si decide
 let ultimoPasso=0,cartaK=null,carta=null,trascina=null,nata=0;
 // dx = di quanto e' spostata dal suo posto; anim = millisecondi per arrivarci (0 = subito)
 function posa(dx,anim,giu){
@@ -140,7 +142,7 @@ function danza(t){
   AGO.setAttribute('transform','rotate('+ago.toFixed(1)+' 60 64)');
   $('titolo').style.visibility=C.hidden?'':'hidden';if(C.hidden){TARGA.hidden=PED.hidden=true;return}
   // la cornice si consuma: e' il tempo per decidere. Si ferma con l'aiuto o una schermata aperta, e nelle due carte di lezione
-  if(calma()||!$('velo').hidden||!$('foglio').hidden)nata+=b-prima;
+  if(calma()||!arrivata||!$('velo').hidden||!$('foglio').hidden)nata+=b-prima;
   const resta=Math.max(0,1-(b-nata)/SALE[room].tempo);
   if(!C.className.match(/male|bene|disco/)){const via=((calma()?0:1-resta)*100).toFixed(1)+'%';CORPO.style.background='conic-gradient(#fff0d2 0 '+via+','+(resta<.35&&!calma()?'#e0203c':'#2a0f26')+' '+via+' 100%)'}else CORPO.style.background='';
   if(!resta&&!occupato&&!S.fine){trascina=null;decidi(null,0)}
@@ -171,13 +173,21 @@ function nota(bene){
     :[{transform:'translate('+x+'px,'+y+'px) scale(.3)',opacity:0},{transform:'translate('+(x+v*12)+'px,'+(y-6)+'px) rotate('+v*28+'deg) scale(1.15)',opacity:1,offset:.25},{transform:'translate('+(x+v*18)+'px,'+(y+44)+'px) rotate('+v*78+'deg)',opacity:1,offset:.75},{transform:'translate('+(x+v*20)+'px,'+(y+70)+'px) rotate('+v*95+'deg)',opacity:0}];
   e.animate(fermo.matches?[{transform:passi[1].transform,opacity:1},{transform:passi[1].transform,opacity:0}]:passi,{duration:bene?900:1000,easing:'ease-out'}).onfinish=()=>e.remove();
 }
+// se l'immagine non e' ancora arrivata, il posto alla porta lo prende un quadro gia' pronto: cambia chi si presenta, non quello che fa
+const eccola=k=>Foto.pronta('o-'+k+'.webp');
+function scambia(c){
+  if(eccola(c.k))return true;
+  const x=S.coda.find(x=>x!==c&&x.vuole===c.vuole&&eccola(x.k)&&Q[x.k].n!==c.nome&&Q[c.k].n!==x.nome);
+  if(x)[c.k,x.k]=[x.k,c.k];return!!x;
+}
+function mostraCarta(){cartaK=carta.k;Foto.metti(IMG,'o-'+cartaK+'.webp');C.setAttribute('aria-label',carta.nome||Q[cartaK].n);C.classList.toggle('arriva',!arrivata);nata=battiti;targhetta()}
 function nuovaCarta(){
   occupato=false;FUMO.hidden=true;
   if(S.fine||!S.coda.length){C.hidden=true;cartaK=carta=null;return}
-  carta=S.coda[S.coda.length-1];cartaK=carta.k;nata=battiti;C.className='';IMG.src='o-'+cartaK+'.webp';
+  carta=S.coda[S.coda.length-1];C.className='';arrivata=scambia(carta);
   if(room===4&&(carta.prova||ripasso)){FUMO.textContent=SALE[4].indizio;FUMO.style.left=Sala.geo.g+8+'px';FUMO.hidden=false}
-  targhetta();ultimoPasso=carta.moto?Math.floor(battiti*carta.moto.vel+carta.moto.sfasa):0;
-  C.setAttribute('aria-label',carta.nome||Q[cartaK].n);
+  mostraCarta();if(!arrivata){const mia=carta,c=()=>{if(carta===mia&&!arrivata&&scambia(mia)){arrivata=true;mostraCarta()}};S.coda.forEach(x=>Foto.quando('o-'+x.k+'.webp',c));setTimeout(()=>{if(carta===mia&&!arrivata)TARGA.firstChild.textContent='La rete è lenta, un attimo…'},6000)}
+  ultimoPasso=carta.moto?Math.floor(battiti*carta.moto.vel+carta.moto.sfasa):0;
   C.hidden=false;C.style.opacity=0;posa(0,0,50);void C.offsetWidth;C.style.opacity=1;posa(0,170);
 }
 // i punti appena presi volano verso l'insegna
@@ -200,14 +210,14 @@ function coriandoli(n,col,x,y,forza,ritardo){
 function decidi(destra,dx){
   if(fretta)return fretta();
   if(occupato||S.fine||!carta||!$('velo').hidden||!$('foglio').hidden)return;
-  Musica.avvia();
+  Musica.avvia();if(!arrivata)return posa(0,150);
   if(lezioni&&destra!==carta.vuole){posa(0,150);C.classList.remove('dondola');void C.offsetWidth;C.classList.add('dondola');return}
   occupato=true;const mia=manche,prossima=()=>{if(mia===manche)nuovaCarta()}; // se intanto si e' cambiata sala, la carta vecchia non torna
   const g=Sala.geo.carta,k=cartaK,W=Sala.geo.W,via=()=>{posa(-W,260);C.style.opacity=0};
   dx=dx||(destra===null?0:destra?70:-70);preso=carta.trucco;const presto=battiti-nata<=PRESTO&&lezioni!==1&&!carta.prova; // la terza lezione non conta per la serie
   const avevo=S.stasera;visti.push(k);ultimo=scegli(destra,presto);vola(S.stasera-avevo,destra);
   if(ultimo==='balla'){
-    const c=Album.segna(k);gia.add(k);
+    const c=Album.segna(k);gia.add(k);if(MISURE[k])Foto.chiedi('v-'+k+'.webp',8); // il quadro intero, per la storia di fine sala
     if(c){(S.nuove=S.nuove||[]).push(k);setTimeout(()=>scritta({nuova:'Carta nuova!',oro:'Cornice d’oro!',specchi:'Cornice di specchi!'}[c]),760)}
   }
   const sf=Sfide.controlla();if(sf){(S.vinte=S.vinte||[]).push(sf.t);setTimeout(()=>{scritta('Sfida vinta! +'+PREMIO,true);Musica.fx('riaccende')},ultimo==='balla'?1500:500)}
@@ -225,7 +235,7 @@ function decidi(destra,dx){
     C.classList.add('bene');via();Musica.fx('scarta');poi=300;
   }else{
     // voleva ballare: se ne va gia' vestito da festa
-    IMG.src='d-'+k+'.webp';C.classList.add('disco');Musica.fx('tempo');poi=0;
+    Foto.metti(IMG,'d-'+k+'.webp','o-'+k+'.webp');C.classList.add('disco');Musica.fx('tempo');poi=0;
   }
   // dopo uno sbaglio il quadro torna sulla pedana e rifa' il suo movimento, piu' ampio, con la spiegazione. Un tocco salta l'attesa
   if(!poi){
@@ -285,11 +295,11 @@ $('mappa').onclick=aiuto;
 
 /* ---- schermate ---- */
 let giro=0; // l'orologio della schermata aperta
-function velo(html,classe){const v=$('velo');clearInterval(giro);v.className='velo '+classe;v.style.background='';v.hidden=false;v.innerHTML=html;return v}
+function velo(html,classe){const v=$('velo');clearInterval(giro);v.className='velo '+classe;v.style.background='';v.hidden=false;v.innerHTML=html;Foto.vesti(v);return v}
 // i guardasala di una schermata ballano a tempo
 function balla(quali){if(fermo.matches)return;let n=0;giro=setInterval(()=>{n++;$('velo').querySelectorAll(quali).forEach((e,i)=>{e.style.backgroundPosition=POSE.ballo[(n+i)&1]*POSE.passo+'% 0'})},60000/BPM[room])}
 let manche=0; // cambia a ogni ingresso in sala
-function entraSala(i){clearInterval(giro);manche++;fretta=null;errore='';trascina=null;visti=[];room=i;Musica.daCapo();serata(invitati());if(!i&&lezioni){lezioni=3;lezione()}Sala.azzera();ultimo=null;FUMO.hidden=true;clearTimeout(attesa);giuste=0;riacceso=ripasso=false;umore(0);blocco=0;$('velo').hidden=true;render();Sala.muovi();nuovaCarta()}
+function entraSala(i){clearInterval(giro);manche++;Foto.declassa();fretta=null;errore='';trascina=null;visti=[];room=i;Musica.daCapo();serata(invitati());if(!i&&lezioni){lezioni=3;lezione()}Sala.azzera();ultimo=null;FUMO.hidden=true;clearTimeout(attesa);giuste=0;riacceso=ripasso=false;umore(0);blocco=0;$('velo').hidden=true;render();Sala.muovi();nuovaCarta()}
 // Lo sapevi che? Una storia su un quadro che hai fatto ballare; se non ha ballato nessuno, su uno che hai incontrato
 const sentite=(()=>{try{return JSON.parse(localStorage.getItem('pinacodisco-storie'))||[]}catch(e){return[]}})();
 let visti=[];
@@ -313,11 +323,11 @@ function storia(k,tasto,poi,notte,novita){
   const A=v.querySelector('.appeso'),I=A.firstChild,G=v.querySelector('.gira'),cerchi=[...v.querySelectorAll('circle')];let disco=!!notte,n=0;
   // il quadro sta intero nello spazio che ha: largo se e' largo, alto se e' alto
   const misura=()=>{const p=A.parentNode,[w,h]=disco?[3,4]:m,L=p.clientWidth-(disco?96:52),H=p.clientHeight-(w>h?p.clientHeight>330?112:92:p.clientHeight>330?62:44),z=Math.min(L/w,H/h);A.style.width=w*z+'px';A.style.height=h*z+'px'};
-  const veste=()=>{I.src=disco?'d-'+k+'.webp':MISURE[k]?'v-'+k+'.webp':'o-'+k+'.webp';v.classList.toggle('di-notte',disco);G.textContent=disco?'Di giorno':'Di notte';misura()};
+  const veste=()=>{Foto.metti(I,(disco?'d-':MISURE[k]?'v-':'o-')+k+'.webp','o-'+k+'.webp');v.classList.toggle('di-notte',disco);G.textContent=disco?'Di giorno':'Di notte';misura()};
   const colora=()=>cerchi.forEach((c,i)=>c.setAttribute('fill',col[(cerchi.length-i+n)%col.length]));
-  new Image().src='d-'+k+'.webp';new Image().src='e-'+k+'.webp';veste();
+  veste();Foto.chiedi('d-'+k+'.webp',1);Foto.chiedi('e-'+k+'.webp',2);
   G.onclick=A.onclick=()=>{if(fermo.matches){disco=!disco;return veste()}if(A.classList.contains('volta'))return;A.classList.add('volta');Musica.fx('carta','red');setTimeout(()=>{disco=!disco;veste();A.classList.remove('volta')},170)};
-  if(!fermo.matches)giro=setInterval(()=>{if(!disco)return;n++;colora();if(!A.classList.contains('volta'))I.src=(n&1?'e-':'d-')+k+'.webp'},60000/BPM[room]);
+  if(!fermo.matches)giro=setInterval(()=>{if(!disco)return;n++;colora();const q=(n&1?'e-':'d-')+k+'.webp';if(!A.classList.contains('volta')&&Foto.pronta(q))Foto.metti(I,q)},60000/BPM[room]);
   const mio=new ResizeObserver(misura);mio.observe(A.parentNode);
   $('via').onclick=()=>{clearInterval(giro);mio.disconnect();poi()};
 }
@@ -330,7 +340,7 @@ function dopoSerata(r){
 function vinta(){const v=S.vinte;S.vinte=null;return v?'<br><i>Sfida vinta! +'+v.length*PREMIO+'</i>':''}
 // l'indizio della sala, fatto vedere: a sinistra chi balla, a destra chi finge. Il battito e' quello della musica
 function dimostra(p){
-  const t=SALE[p].nuovo,q=(k,bene)=>'<figure class="mini '+(bene?'':'t-'+t)+(p===3?' conombra':'')+'"><div class="sta"><i class="om"></i><div class="cor"><img src="o-'+k+'.webp" alt="">'+(t==='occhi'&&!bene?'<svg class="occhi" viewBox="0 0 44 26"><g><circle cx="12" cy="13" r="10"/><circle cx="31" cy="13" r="10"/><circle class="pu" cx="8" cy="16" r="4.5"/><circle class="pu" cx="27" cy="16" r="4.5"/></g></svg>':'')+'</div>'+(t==='nota'?'<svg class="suono" viewBox="0 0 34 40">'+disegnoNota(bene)+'</svg>':'')+'</div>'+(t==='nome'?'<small>'+(bene?Q[k].n:'I girasoli')+'</small>':'')+'<figcaption>'+(bene?'Balla':'Finge')+'</figcaption></figure>';
+  const t=SALE[p].nuovo,q=(k,bene)=>'<figure class="mini '+(bene?'':'t-'+t)+(p===3?' conombra':'')+'"><div class="sta"><i class="om"></i><div class="cor"><img data-foto="o-'+k+'.webp" alt="">'+(t==='occhi'&&!bene?'<svg class="occhi" viewBox="0 0 44 26"><g><circle cx="12" cy="13" r="10"/><circle cx="31" cy="13" r="10"/><circle class="pu" cx="8" cy="16" r="4.5"/><circle class="pu" cx="27" cy="16" r="4.5"/></g></svg>':'')+'</div>'+(t==='nota'?'<svg class="suono" viewBox="0 0 34 40">'+disegnoNota(bene)+'</svg>':'')+'</div>'+(t==='nome'?'<small>'+(bene?Q[k].n:'I girasoli')+'</small>':'')+'<figcaption>'+(bene?'Balla':'Finge')+'</figcaption></figure>';
   return'<div class="prova" style="--bt:'+60/BPM[p]+'s">'+q('cigno',true)+q('gioconda',false)+'</div>';
 }
 function avanti(r){
@@ -358,11 +368,14 @@ function partita(){gia.clear();room=0;S=nuovo();prima=0;giocate=0;entraSala(0)}
 // di giorno museo, di notte club: la copertina passa dall'uno all'altro
 function copertina(){
   const gia_=Album.quante>0; // chi ha gia' giocato trova la sfida e l'album
-  velo(parete(FESTA,400)+'<h1 class="strisce">Pinaco<br>disco</h1><div class="opera"><img src="o-gioconda.webp" alt="La Gioconda"><img class="disco" src="d-gioconda.webp" alt=""></div>'+
+  velo(parete(FESTA,400)+'<h1 class="strisce">Pinaco<br>disco</h1><div class="opera"><img data-foto="o-gioconda.webp" alt="La Gioconda"><img class="disco" data-foto="d-gioconda.webp" alt=""></div>'+
     '<div class="coro">'+SALE.map((R,i)=>ritratto(i)).join('')+'</div><div class="piede"><p class="riga"><span class="giorno">Di giorno museo</span><span class="notte-si">Di notte club</span>'+(record?'<span>record '+record+'</span>':'')+'</p>'+(gia_?'<p><b>Sfida</b> '+Sfide.ora.t+'</p>':'')+'<div class="coppia">'+(gia_?tastoAlbum():'')+'<button class="tasto" id="via">Gioca</button></div></div>','copertina');
   const v=$('velo');let n=0;if(gia_)$('vAlbum').onclick=()=>album(copertina);
-  const passa=()=>{n++;const notte=(n/8|0)%2===0;v.classList.toggle('di-notte',notte);v.querySelector('.disco').src=(n%2?'e':'d')+'-gioconda.webp';v.querySelectorAll('.ritratto').forEach((e,i)=>{e.style.backgroundPosition=(notte?POSE.ballo[(n+i)&1]:POSE.fermo)*POSE.passo+'% 0'})};
+  const passa=()=>{n++;const notte=(n/8|0)%2===0;v.classList.toggle('di-notte',notte);const q=(n%2?'e':'d')+'-gioconda.webp';if(Foto.pronta(q))Foto.metti(v.querySelector('.disco'),q);v.querySelectorAll('.ritratto').forEach((e,i)=>{e.style.backgroundPosition=(notte?POSE.ballo[(n+i)&1]:POSE.fermo)*POSE.passo+'% 0'})};
   if(fermo.matches)v.classList.add('di-notte');else giro=setInterval(passa,500);n=8;
   $('via').onclick=()=>{clearInterval(giro);Musica.avvia();$('velo').hidden=true;Sala.muovi();nuovaCarta()};
 }
 room=0;S=nuovo();serata(invitati());if(lezioni)lezione();render();copertina();
+Foto.chiedi('e-gioconda.webp',4);
+// a immagini urgenti arrivate scende la musica della prima sala; poi, con calma, tutto il resto
+{const resto=()=>Foto.sfondo([...TUTTI.map(k=>'o-'+k+'.webp'),'sagome.webp',...TUTTI.flatMap(k=>['d-'+k+'.webp','e-'+k+'.webp'])]);Musica.prepara(0).then(resto,resto)}

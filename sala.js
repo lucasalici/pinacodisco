@@ -1,4 +1,55 @@
 const $=id=>document.getElementById(id);
+/* ---- le immagini ----
+   Passano tutte da qui, perche' sul telefono la rete va e viene. Quattro alla volta, prima le piu' urgenti (numero basso);
+   se una non arriva si riprova finche' arriva. Nessuno la mostra o la disegna prima che sia pronta.
+   window.V (in index.html, solo sul sito) e' la versione: cosi' il telefono non mescola file vecchi e nuovi. */
+const Foto=(()=>{
+  const V=window.V||'',T={},CANALI=4,NIENTE='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';let corso=0,calme=[];
+  const voce=n=>T[n]||(T[n]={n,i:new Image(),stato:'fila',pri:99,giri:0,poi:[],prova:0});
+  function carica(f){
+    f.stato='corso';corso++;const mia=++f.prova;
+    const esito=ok=>{
+      if(mia!==f.prova||f.stato!=='corso')return;clearTimeout(f.ora);corso--;
+      if(ok){f.stato='ok';f.poi.splice(0).forEach(g=>g())}
+      else{f.giri++;f.stato='pausa';f.ora=setTimeout(()=>{f.stato='fila';avanti()},Math.min(6000,250*2**f.giri))}
+      avanti();
+    };
+    f.i.onload=()=>esito(f.i.naturalWidth>0);f.i.onerror=()=>esito(false);f.ora=setTimeout(()=>esito(false),25000);
+    // una volta su due si cambia indirizzo, nel caso il telefono si sia tenuto una copia rotta
+    f.i.src=f.n+V+(f.giri%2?(V?'&':'?')+'r='+f.giri:'');
+  }
+  function avanti(){
+    for(;;){
+      let m=null;for(const n in T){const f=T[n];if(f.stato==='fila'&&(!m||f.pri<m.pri))m=f}
+      if(!m||corso>=(m.pri<50?CANALI:2))break;carica(m);
+    }
+    calme=calme.filter(c=>{if(Object.values(T).some(f=>f.stato!=='ok'&&f.pri<c.pri))return true;c.si()});
+  }
+  let sveglia=0;const presto=()=>{if(!sveglia)sveglia=setTimeout(()=>{sveglia=0;avanti()},0)}; // prima si raccolgono tutte le richieste, poi si parte dalla piu' urgente
+  const riprova=()=>{for(const n in T){const f=T[n];if(f.stato==='pausa'){clearTimeout(f.ora);f.stato='fila'}}presto()};
+  addEventListener('online',riprova);document.addEventListener('visibilitychange',()=>{if(!document.hidden)riprova()});
+  const pronta=n=>!!T[n]&&T[n].stato==='ok';
+  const chiedi=(n,pri=5)=>{const f=voce(n);if(f.stato!=='ok'){f.pri=pri;presto()}return f.i};
+  const quando=(n,g)=>{if(pronta(n))g();else{voce(n).poi.push(g);presto()}};
+  // mette un'immagine in un <img> quando c'e'; intanto fa vedere la riserva, se e' gia' arrivata
+  function metti(e,n,riserva){
+    e.foto=n;const su=q=>()=>{if(e.foto!==n||(q!==n&&pronta(n)))return;e.src=T[q].i.src;e.classList.remove('attende')};
+    e.onerror=()=>setTimeout(()=>{if(e.foto===n&&pronta(n))e.src=T[n].i.src},1200);
+    if(!pronta(n)){chiedi(n,0);if(!riserva||!pronta(riserva)){e.src=NIENTE;e.classList.add('attende')}if(riserva){if(!pronta(riserva))chiedi(riserva,-1);quando(riserva,su(riserva))}}
+    quando(n,su(n));
+  }
+  return{chiedi,pronta,quando,metti,
+    vesti(v){v.querySelectorAll('img[data-foto]').forEach(e=>metti(e,e.dataset.foto))},
+    // quello che servira' piu' avanti, con calma
+    sfondo(l){if(navigator.connection&&navigator.connection.saveData)return;l.forEach((n,i)=>{if(!T[n])chiedi(n,50+i/10)})},
+    declassa(){for(const n in T){const f=T[n];if(f.stato!=='ok'&&f.pri<50)f.pri+=40}},
+    // si risolve quando le immagini urgenti sono arrivate, o comunque dopo un po'
+    calme:(pri,ms)=>new Promise(si=>{calme.push({pri,si});setTimeout(si,ms);presto()})};
+})();
+// i fogli dei guardasala e le sagome sono sfondi CSS: l'indirizzo arriva quando l'immagine c'e'
+for(let i=1;i<6;i++){Foto.chiedi('g'+i+'.png',-2);Foto.quando('g'+i+'.png',()=>document.documentElement.style.setProperty('--g'+i,'url("'+Foto.chiedi('g'+i+'.png').src+'")'))}
+Foto.quando('sagome.webp',()=>document.documentElement.style.setProperty('--sagome','url("'+Foto.chiedi('sagome.webp').src+'")'));
+
 /* ---- la sala: una parete dipinta a fasce, una fascia per ogni posto in pista ----
    Le regole stanno in logica.js, i testi e i tasti in ui.js. Qui c'e' solo quello che si vede nella sala.
    A sinistra il muro del museo con il guardasala, a destra le fasce che escono verso la pista.
@@ -10,11 +61,11 @@ const Sala=(()=>{
   const sc=$('scena'),P=$('pista'),GU=$('guardie'),MU=$('muro');
   const calmo=matchMedia('(prefers-reduced-motion:reduce)');
   const pronta=i=>i.complete&&i.naturalWidth>0,lim=(v,a,b)=>Math.max(a,Math.min(b,v));
-  const img=s=>{const i=new Image();i.src=s;return i};
   // o- originale; d- ed e- i due fotogrammi Disco, che si alternano a ogni colpo quando si balla
   // 300x400 ciascuno. Si caricano sala per sala, nell'ordine in cui i quadri arrivano alla porta
-  const ARTI={},arte=k=>ARTI[k]||(ARTI[k]=['o-','d-','e-'].map(p=>img(p+k+'.webp')));
-  for(let i=1;i<6;i++)img('g'+i+'.png');
+  const ARTI={},arte=k=>ARTI[k]||(ARTI[k]=['o-','d-','e-'].map(p=>Foto.chiedi(p+k+'.webp')));
+  // il quadro numero j della fila: prima gli originali di chi sta per arrivare, poi le versioni Disco
+  const prenota=(k,j)=>[0,2.5,6].forEach((q,i)=>Foto.chiedi('ode'[i]+'-'+k+'.webp',j+q));
   const COLORI=['#f59cc0','#6fd3c8','#ffd23f','#ffffff'],NOTTE='#2a0f26';
   // un muro per sala: tinta, fascia spenta
   const MURI=[['#45b5a4','#359586'],['#ebb034','#cf8f17'],['#b98ac6','#9d6cab'],['#6f97dd','#567cc2'],['#ec6f5f','#cd5345']];
@@ -97,7 +148,7 @@ const Sala=(()=>{
   const recita=(v,passi)=>{v.vel=1;v.copione=passi};
   const alPosto=v=>()=>geo.posti[S.pista.indexOf(v.c)]||v.r;
   function mostra(balla,da){
-    disponi();const t=ora();for(let i=S.coda.length;i--;)arte(S.coda[i].k);
+    disponi();const t=ora();S.coda.forEach((c,i)=>prenota(c.k,S.coda.length-1-i));
     for(const[c,v]of viste)if(!S.pista.includes(c)){viste.delete(c);uscenti.push(v);v.e.disabled=true;recita(v,[{d:200,poi:()=>{v.e.remove();uscenti=uscenti.filter(u=>u!==v)}}])}
     for(const c of S.pista)if(!viste.has(c)){
       const v=crea(c,da);viste.set(c,v);P.appendChild(v.e);for(const u of viste.values())if(u!==v)u.vel=3;
@@ -121,6 +172,7 @@ const Sala=(()=>{
     if(p<=0||!pronta(d)){if(v.stato!=='o'&&pronta(o)){x.drawImage(o,0,0,150,200);v.stato='o'}return}
     // i riflessi girano solo quando si balla
     if(p>=1){const q=calmo.matches||!balla?0:t/90|0;if(v.stato!==q){const e=arte(v.c.k)[2];x.drawImage(q&&e&&pronta(e)&&Math.floor(battiti)%2?e:d,0,0,150,200);v.stato=q}return}
+    if(!pronta(o)){x.drawImage(d,0,0,150,200);v.stato='d';return}
     if(calmo.matches){x.drawImage(o,0,0,150,200);x.globalAlpha=p;x.drawImage(d,0,0,150,200);x.globalAlpha=1;v.stato='t';return}
     if(v.stato!=='t'){v.l.fill(-1);v.stato='t'}
     for(let i=0;i<300;i++){
@@ -159,7 +211,7 @@ const Sala=(()=>{
       const p=POSE,col=v?p.ballo[(n+i)&1]:S.fine==='chiusa'?p.chiude:stufo?p.noia[n&1]:rischio().puo?p.avviso:p.fermo;
       const X=geo.coro?(i+.5)*geo.W/5-w/2:-3;let Y=geo.H-h;
       if(!calmo.matches){if(v)Y-=Math.round(Math.sin(f*Math.PI)*h*.05)}
-      figure[i].style.cssText='width:'+w+'px;height:'+h+'px;background-image:url(g'+(r+1)+'.png);background-size:700% 100%;background-position:'+col*p.passo+'% 0;transform:translate('+X.toFixed(1)+'px,'+Y.toFixed(1)+'px)';
+      figure[i].style.cssText='width:'+w+'px;height:'+h+'px;background-image:var(--g'+(r+1)+');background-size:700% 100%;background-position:'+col*p.passo+'% 0;transform:translate('+X.toFixed(1)+'px,'+Y.toFixed(1)+'px)';
     });
   }
 

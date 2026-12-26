@@ -55,15 +55,17 @@ const Musica=(()=>{
      Ogni mp3 ha un decimo di secondo in piu' prima e due dopo il giro, cosi' il giro si chiude senza stacchi.
      In memoria c'e' solo la sala in cui si gioca, piu' la prossima mentre si legge la carta fra una sala e l'altra. */
   const TRACCE=['batteria','basso','chitarra','archi','fiati','gancio'],ENTRA=[0,0,1,2,3,4],PRIMA=.1,DOPO=.2; // ENTRA = da quale strato suona ciascuna
-  const prese={},pronte={},prendi=f=>fetch(f).then(r=>r.ok?r.arrayBuffer():Promise.reject(f));
+  const prese={},pronte={},aspetta=ms=>new Promise(si=>setTimeout(si,ms));
+  const prendi=(f,n=0)=>fetch(f+(window.V||'')).then(r=>r.ok?r.arrayBuffer():Promise.reject(f)).catch(e=>n>3?Promise.reject(e):aspetta(500*2**n).then(()=>prendi(f,n+1)));
+  // tre tracce alla volta, dopo le immagini che servono subito: prima si vede, poi si sente
+  const scarica=async i=>{await Foto.calme(4,5000);const l=[],f=TRACCE.map((_,j)=>j),fila=async()=>{while(f.length){const j=f.shift();l[j]=await prendi('s'+(i+1)+'-'+TRACCE[j]+'.mp3')}};await Promise.all([fila(),fila(),fila()]);return l};
   const leggi=b=>new Promise((si,no)=>{const p=ctx.decodeAudioData(b,si,no);if(p&&p.catch)p.catch(no)});
   // scarica le tracce di una sala; quando il suono e' acceso le prepara anche
   function prepara(i){
     if(i>=GIRI.length)return;
-    prese[i]=prese[i]||Promise.all(TRACCE.map(k=>prendi('s'+(i+1)+'-'+k+'.mp3')));
-    prese[i].catch(()=>{delete prese[i]});
-    if(!ctx||pronte[i])return;
-    pronte[i]={};prese[i].then(l=>Promise.all(l.map(b=>leggi(b.slice(0))))).then(l=>{if(pronte[i])pronte[i].l=l}).catch(()=>{delete pronte[i]});
+    if(!prese[i]){prese[i]=scarica(i);prese[i].catch(()=>{delete prese[i]})}
+    const p=prese[i];if(!ctx||pronte[i])return p;
+    pronte[i]={};prese[i].then(l=>Promise.all(l.map(b=>leggi(b.slice(0))))).then(l=>{if(pronte[i])pronte[i].l=l}).catch(()=>{delete pronte[i]});return p;
   }
   const giro=i=>256*60/BPM[i]/4;
   function parte(t){
@@ -184,7 +186,6 @@ const Musica=(()=>{
     noia(){if(nastro){soffio(ctx.currentTime,.09,.25,1200,'bandpass');return frena(.95,true)}const t=ctx.currentTime;rallenta(t,.75,.16);filtro.frequency.cancelScheduledValues(t);filtro.frequency.setValueAtTime(6000,t);filtro.frequency.exponentialRampToValueAtTime(260,t+.7);filtro.frequency.setValueAtTime(260,t+.95);filtro.frequency.exponentialRampToValueAtTime(18000,t+1.9)},
     perso(){if(nastro){frena(1.9,false);const t=ctx.currentTime;nastri.gain.setValueAtTime(0,t+3.2);nastri.gain.linearRampToValueAtTime(1,t+4.6);soffio(t+1.95,.05,.25,900,'bandpass');return}const t=ctx.currentTime;zitto=t+3.2;rallenta(t+.05,1.5,.2);soffio(t+1.45,.05,.2,900,'bandpass')}
   };
-  prepara(0); // la prima sala si scarica subito, le altre un giro prima
   return{BPM,avvia,battito,pronto,
     fx(n,x){if(pronto()&&on)suoni[n](x)},
     livello(n){strati=Math.max(0,Math.min(4,n))},su(){strati=Math.min(4,strati+1)},giu(n=1){strati=Math.max(0,strati-n)},
@@ -197,7 +198,7 @@ const Musica=(()=>{
       const q=esplode=battere(SEDICI()*6,16);alto.frequency.exponentialRampToValueAtTime(700,q-.03);alto.frequency.setValueAtTime(20,q);nastri.gain.linearRampToValueAtTime(.7,q-.02);nastri.gain.setValueAtTime(1,q);
       if(on){const[b,g]=soffio(t,q-t+.05,.3,400,'bandpass');b.frequency.exponentialRampToValueAtTime(8000,q);g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(.01,t);g.gain.linearRampToValueAtTime(.3,q-.02);g.gain.linearRampToValueAtTime(.0001,q+.02);soffio(q,1.8,.28,5000);cassa(q,.8);colpo(q,.7)}
     },
-    get esplode(){return esplode},prepara(i){prepara(i)},daCapo(){ferma();step=0},get nastro(){return nastro&&{room:nastro.room,v:nastro.voci.map(v=>v.v)}},get inDrop(){return drop},get strati(){return strati},get on(){return on},
+    get esplode(){return esplode},prepara:i=>Promise.resolve(prepara(i)),daCapo(){ferma();step=0},get nastro(){return nastro&&{room:nastro.room,v:nastro.voci.map(v=>v.v)}},get inDrop(){return drop},get strati(){return strati},get on(){return on},
     volume(v){on=v;if(muto){v?muto.play().catch(()=>{}):muto.pause()}if(out)out.gain.setTargetAtTime(v?(sotto?VOL*.3:VOL):0,ctx.currentTime,.03)},
     piano(v){sotto=v;if(out&&on)out.gain.setTargetAtTime(v?VOL*.3:VOL,ctx.currentTime,.08)}
   };

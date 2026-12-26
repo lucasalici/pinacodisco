@@ -43,8 +43,9 @@ const gia=new Set(); // chi ha gia' ballato in questa partita: per una volta las
 
 /* la schermata dell'album: venticinque caselle, chi manca e' una sagoma */
 function album(torna){
+  Foto.chiedi('sagome.webp',0);
   const n=Album.quante,v=velo('<div class="testa"><h1 class="strisce">Album</h1><p>'+(n===TUTTI.length?'Completo!<br>'+Album.oro+' con cornice d’oro':n+' carte su '+TUTTI.length)+'</p></div>'+
-    '<div class="caselle">'+TUTTI.map((k,i)=>{const l=Album.livello(k);return l?'<button class="casella l'+l+'" data-k="'+k+'" aria-label="'+Q[k].n+', ha ballato '+Album.volte(k)+(Album.volte(k)===1?' volta':' volte')+'"><img src="d-'+k+'.webp" alt=""></button>':'<div class="casella" role="img" aria-label="Carta che manca"><i style="background-position:'+i%5*25+'% '+(i/5|0)*25+'%"></i></div>'}).join('')+'</div>'+
+    '<div class="caselle">'+TUTTI.map((k,i)=>{const l=Album.livello(k);return l?'<button class="casella l'+l+'" data-k="'+k+'" aria-label="'+Q[k].n+', ha ballato '+Album.volte(k)+(Album.volte(k)===1?' volta':' volte')+'"><img data-foto="d-'+k+'.webp" alt=""></button>':'<div class="casella" role="img" aria-label="Carta che manca"><i style="background-position:'+i%5*25+'% '+(i/5|0)*25+'%"></i></div>'}).join('')+'</div>'+
     '<div class="piede"><p>'+(n?'Balla 3 volte: cornice d’oro. 6 volte: di specchi':'Ogni quadro che fai ballare finisce qui')+'</p><button class="tasto" id="via">Indietro</button></div>','album');
   v.querySelectorAll('.casella[data-k]').forEach(e=>{e.onclick=()=>storia(e.dataset.k,'Album',()=>album(torna),true)});
   $('via').onclick=torna;

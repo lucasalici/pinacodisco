@@ -7,7 +7,7 @@ const invito=()=>'Pinacodisco: '+S.festa+' festa. '+esito()+'! Tu quante ne fai 
 async function cartolina(){
   const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),I='#2a0f26',C='#fff0d2';
   await Promise.all(['400 90px Caprasimo','600 40px Jost'].map(f=>document.fonts.load(f)));
-  const foto=await Promise.all(SALE.map((_,i)=>new Promise(si=>{const g=new Image();g.onload=()=>si(g);g.onerror=()=>si(null);g.src='g'+(i+1)+'.png'})));
+  const foto=await Promise.all(SALE.map((_,i)=>new Promise(si=>{const n='g'+(i+1)+'.png';Foto.quando(n,()=>si(Foto.chiedi(n)));setTimeout(()=>si(null),4000)})));
   x.fillStyle=I;x.fillRect(0,0,W,H);
   // un arco per sala, acceso se balla
   FESTA.forEach((k,i)=>{x.lineWidth=92;x.strokeStyle=S.pieni[i]?k:'#43203e';const r=900-i*110;x.beginPath();x.moveTo(1130-r,H);x.lineTo(1130-r,1050);x.arc(1130,1050,r,Math.PI,Math.PI*1.5);x.lineTo(W+90,1050-r);x.stroke()});

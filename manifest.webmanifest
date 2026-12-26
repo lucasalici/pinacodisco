@@ -1,14 +1,14 @@
 {
  "name": "Pinacodisco",
  "short_name": "Pinacodisco",
- "description": "C'è una pinacoteca ribelle che vuole diventare una discoteca e far festa. Servono le giuste opere d'arte e un pizzico di strategia.",
+ "description": "Un gioco di ritmo per telefono: chi va a tempo balla, chi va fuori tempo resta al museo. Venticinque quadri famosi, cinque sale e un guardasala che si annoia.",
  "lang": "it",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
  "orientation": "portrait",
- "background_color": "#0b1418",
- "theme_color": "#0b1418",
+ "background_color": "#2a0f26",
+ "theme_color": "#2a0f26",
  "categories": [
   "games"
  ],

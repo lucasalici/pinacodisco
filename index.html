@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Pinacodisco</title>
-<meta name="description" content="C'è una pinacoteca ribelle che vuole diventare una discoteca e far festa. Servono le giuste opere d'arte e un pizzico di strategia.">
-<meta name="theme-color" content="#0b1418">
+<meta name="description" content="Un gioco di ritmo per telefono: chi va a tempo balla, chi va fuori tempo resta al museo. Venticinque quadri famosi, cinque sale e un guardasala che si annoia.">
+<meta name="theme-color" content="#2a0f26">
 <link rel="icon" href="favicon.png" type="image/png" sizes="48x48">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -14,21 +14,19 @@
 <body>
 <div id="app">
   <header>
-    <button class="quad" id="mappa" aria-label="Le sale"></button>
-    <div class="chip" id="cNotte" aria-label="Notte"></div>
-    <div class="chip" id="cFesta" aria-label="Festa"></div>
-    <div class="chip" id="cBig" aria-label="Biglietti"></div>
+    <div id="cFesta">0</div>
+    <div id="cNotte"></div>
+    <button class="quad" id="mappa" aria-label="Come si gioca"></button>
     <button class="quad" id="audio" aria-label="Spegni la musica"></button>
   </header>
-  <div id="scena"><canvas id="cv" width="256" height="260" aria-label="La sala"></canvas><div id="guardie" aria-hidden="true"></div><div id="pista"></div><div id="dice" role="status"></div></div>
-  <div id="stato"><div class="gruppo" id="guai"></div><div class="gruppo" id="stelle"></div></div>
-  <button id="strada"></button>
-  <button id="mazzo"></button>
+  <div id="scena"><svg id="muro" aria-hidden="true" preserveAspectRatio="none"></svg><div id="guardie" aria-hidden="true"></div><div id="pista"></div><div id="titolo" hidden></div></div>
+  <div id="stato"><div class="gruppo" id="guai" role="img"></div><div id="dice" role="status"></div></div>
   <footer><button class="tasto" id="apri"></button><button class="tasto due" id="chiudi"></button></footer>
   <div class="velo" id="velo" hidden></div>
   <div id="foglio" hidden><div class="dentro" role="dialog" aria-modal="true"></div></div>
 </div>
 <script src="logica.js"></script>
+<script src="storie.js"></script>
 <script src="musica.js"></script>
 <script src="sala.js"></script>
 <script src="ui.js"></script>

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pinacodisco</title>
+<meta name="description" content="C'è una pinacoteca ribelle che vuole diventare una discoteca e far festa. Servono le giuste opere d'arte e un pizzico di strategia.">
+<link rel="stylesheet" href="stile.css">
+</head>
+<body>
+<div id="app">
+  <header>
+    <button class="quad" id="mappa" aria-label="Le sale"></button>
+    <div class="chip" id="cNotte" aria-label="Notte"></div>
+    <div class="chip" id="cFesta" aria-label="Festa"></div>
+    <div class="chip" id="cBig" aria-label="Biglietti"></div>
+    <button class="quad" id="audio" aria-label="Spegni la musica"></button>
+  </header>
+  <div id="scena"><canvas id="cv" width="256" height="260" aria-label="La sala"></canvas><div id="guardie" aria-hidden="true"></div><div id="pista"></div><div id="dice" role="status"></div></div>
+  <div id="stato"><div class="gruppo" id="guai"></div><div class="gruppo" id="stelle"></div></div>
+  <button id="strada"></button>
+  <button id="mazzo"></button>
+  <footer><button class="tasto" id="apri"></button><button class="tasto due" id="chiudi"></button></footer>
+  <div class="velo" id="velo" hidden></div>
+  <div id="foglio" hidden><div class="dentro" role="dialog" aria-modal="true"></div></div>
+</div>
+<script src="logica.js"></script>
+<script src="musica.js"></script>
+<script src="sala.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>

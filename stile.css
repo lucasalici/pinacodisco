@@ -6,15 +6,17 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 [hidden]{display:none!important}
 #app{max-width:430px;height:100dvh;margin:0 auto;display:flex;flex-direction:column;position:relative;overflow:hidden}
-header,#stato,footer,.gruppo{display:flex}
-#stato{justify-content:space-between}.gruppo{align-items:center}
+header{display:flex}
 .quad{flex:none;display:flex;align-items:center;justify-content:center}
 #scena{flex:1;min-height:96px;position:relative;overflow:hidden;isolation:isolate}
 #pista,#guardie{position:absolute;inset:0;pointer-events:none}
 .posto{position:absolute;left:0;top:0;pointer-events:auto}
-.tasto{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center}
-.tasto span{display:flex;align-items:center}
-.tasto em{font-style:normal}
+/* il tasto: una pillola con il suo spessore, che si schiaccia davvero */
+.tasto{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:56px;padding:4px 22px 8px;border-radius:99px;background:var(--rosa);color:var(--scuro);font:400 30px/32px Caprasimo,Georgia,serif;box-shadow:inset 0 -7px 0 #d9497d,0 0 0 4px var(--scuro),0 0 0 7px var(--crema);transition:transform .07s,box-shadow .07s}
+.tasto:active{transform:translateY(4px);box-shadow:inset 0 -2px 0 #d9497d,0 0 0 4px var(--scuro),0 0 0 7px var(--crema)}
+.tasto:focus-visible{outline:3px solid #fff;outline-offset:9px}
+.tasto{white-space:nowrap}
+.tasto em{font:600 16px/18px Jost,'Century Gothic',sans-serif}
 #carta{position:absolute;left:0;top:0;z-index:21;touch-action:none;cursor:grab;will-change:transform}
 .corpo-carta{transform-origin:50% 100%;will-change:transform}
 #carta b{position:absolute;opacity:0;pointer-events:none}
@@ -40,16 +42,32 @@ header,#stato,footer,.gruppo{display:flex}
 #muro .spenta{transition:color .7s}
 #muro .accesa.piena{stroke-dasharray:none;transform:scaleY(0)}
 #muro .accesa.piena.su{transform:none;transition:transform .6s cubic-bezier(.3,0,.2,1),color .7s}
-header{position:absolute;left:0;right:0;top:0;z-index:4;background:none;border:0;padding:calc(6px + env(safe-area-inset-top)) 8px 0 16px;gap:8px;align-items:center;color:var(--scuro);font:600 18px/21px Jost,'Century Gothic',sans-serif;pointer-events:none;transition:color .35s}
-.notte header,.notte #titolo{color:var(--crema)}
-header .quad{width:44px;height:44px;background:none;border:0;box-shadow:none;pointer-events:auto;margin-left:-4px;font:400 30px/44px Caprasimo,Georgia,serif}
-#cFesta{font:400 62px/62px Caprasimo,Georgia,serif;transform-origin:0 60%}
+header{position:absolute;left:0;right:0;top:0;z-index:4;padding:calc(9px + env(safe-area-inset-top)) 8px 0 12px;gap:4px;align-items:center;color:var(--scuro);pointer-events:none}
+header .quad{width:44px;height:44px;pointer-events:auto;font:400 24px/40px Caprasimo,Georgia,serif;position:relative;z-index:0;color:var(--crema)}
+header .quad::before{content:'';position:absolute;inset:3px;border-radius:50%;background:var(--scuro);z-index:-1;transition:background-color .35s}
+.notte header .quad{color:var(--scuro)}.notte header .quad::before{background:var(--crema)}
+header .quad:active::before{inset:5px}
+header svg{display:block;width:22px;height:22px}
+/* l'insegna: lampadine che si rincorrono a tempo sopra e sotto il numero */
+.insegna{position:relative;display:inline-flex;align-items:baseline;gap:7px;padding:9px 15px 10px 14px;border-radius:15px;background:var(--scuro);color:var(--crema);font:600 16px/20px Jost,'Century Gothic',sans-serif;box-shadow:0 0 0 3px var(--crema),0 0 0 6px var(--scuro)}
+.insegna::before,.insegna::after{content:'';position:absolute;left:12px;right:12px;height:6px;background:radial-gradient(circle at 3px 3px,#ffd23f 2.4px,#ffd23f00 2.9px) 0 0/20px 6px repeat-x,radial-gradient(circle at 3px 3px,#8a4a2c 2.4px,#8a4a2c00 2.9px) 10px 0/20px 6px repeat-x}
+.insegna::before{top:4px}.insegna::after{bottom:4px}
+#app[data-b="1"] .insegna::before,#app[data-b="1"] .insegna::after{background-position:10px 0,0 0}
+.insegna b{font:400 38px/38px Caprasimo,Georgia,serif;color:#ffd23f;transform-origin:50% 60%}
 #cFesta.su{animation:cresce .45s ease-out}
-@keyframes cresce{35%{transform:scale(1.22)}}
-#cNotte{flex:1}
-#cNotte b{font-weight:600;display:inline-block}
-#cNotte .per{background:var(--scuro);color:var(--crema);padding:0 7px;margin-left:4px}
-.notte #cNotte .per{background:var(--crema);color:var(--scuro)}
+@keyframes cresce{35%{transform:scale(1.3)}}
+#molti{position:absolute;right:-24px;top:-6px;width:46px;height:46px;border-radius:50%;background:var(--rosa);color:var(--scuro);font:400 24px/43px Caprasimo,Georgia,serif;font-style:normal;text-align:center;transform:rotate(10deg);box-shadow:0 0 0 3px var(--scuro)}
+#molti.nuovo{animation:bollo .4s cubic-bezier(.2,1.7,.4,1)}
+/* le cinque sale, cinque archi */
+#cNotte{flex:1;display:flex;justify-content:flex-end;gap:4px;padding-right:4px}
+#cNotte i{width:11px;height:19px;border-radius:6px 6px 0 0;background:var(--scuro);opacity:.35}
+#cNotte .si{background:var(--k);opacity:1;box-shadow:0 0 0 2px var(--scuro)}
+#cNotte .no{opacity:.75}
+#cNotte .qui{opacity:1;background:var(--crema);box-shadow:0 0 0 3px var(--scuro)}
+.notte #cNotte i{background-color:var(--crema)}.notte #cNotte .si{background:var(--k);box-shadow:0 0 0 2px var(--crema)}.notte #cNotte .qui{box-shadow:0 0 0 2px var(--scuro),0 0 0 4px var(--crema)}
+.punti{position:absolute;left:0;top:0;z-index:40;font:400 46px/50px Caprasimo,Georgia,serif;color:var(--crema);-webkit-text-stroke:9px var(--scuro);paint-order:stroke fill;pointer-events:none}
+.punti.balla{color:#ffd23f}
+.coriandolo{position:absolute;left:0;top:0;width:8px;height:15px;z-index:32;pointer-events:none}.coriandolo.tondo{width:12px;height:12px;border-radius:50%}
 #guardie div{position:absolute;left:0;top:0;background-repeat:no-repeat;image-rendering:pixelated}
 #guardie{z-index:7}
 #pista{z-index:auto}
@@ -60,15 +78,15 @@ header .quad{width:44px;height:44px;background:none;border:0;box-shadow:none;poi
 .vuoto.dietro{background:var(--dietro)}
 .vuoto::before{content:'';position:absolute;left:50%;top:9%;width:8px;height:8px;margin-left:-4px;background:var(--scuro)}
 .vuoto.tocca{background:var(--tocca)}
-#sbuffo{position:absolute;bottom:26px;right:10px;z-index:18;background:var(--crema);border:3px solid var(--scuro);padding:7px 12px 9px;font-size:19px;line-height:23px;pointer-events:none;transform-origin:0 100%;animation:sbuffo .22s ease-out}
+#sbuffo{position:absolute;bottom:26px;right:10px;z-index:18;background:var(--crema);border:3px solid var(--scuro);border-radius:16px;padding:8px 14px 10px;font-size:19px;line-height:23px;pointer-events:none;transform-origin:0 100%;animation:sbuffo .22s ease-out}
 #sbuffo::before,#sbuffo::after{content:'';position:absolute;left:-17px;bottom:12px;border:solid transparent;border-width:11px 17px 11px 0;border-right-color:var(--scuro)}
 #sbuffo::after{left:-10px;bottom:15px;border-width:8px 12px 8px 0;border-right-color:var(--crema)}
 @keyframes sbuffo{from{transform:scale(.6)}}
 @media (max-width:340px){#sbuffo{font-size:17px;line-height:20px;bottom:14px}}
 #targhetta,#titolo{position:absolute;left:0;right:0;text-align:center;pointer-events:none}
 #targhetta{z-index:12}
-#targhetta span{display:inline-block;background:var(--crema);padding:5px 14px 6px;max-width:94%}
-#targhetta.detto span{background:var(--scuro);color:var(--crema)}
+#targhetta span{display:inline-block;background:var(--crema);padding:6px 18px 7px;max-width:94%;border-radius:99px;box-shadow:0 0 0 3px var(--scuro)}
+#targhetta.detto span{background:var(--scuro);color:var(--crema);box-shadow:0 0 0 3px var(--crema),0 0 0 5px var(--scuro)}
 #titolo{font:400 34px/38px Caprasimo,Georgia,serif;z-index:9}
 #titolo small{display:block;font:600 18px/24px Jost,'Century Gothic',sans-serif}
 #carta{transform-origin:50% 100%}
@@ -76,38 +94,43 @@ header .quad{width:44px;height:44px;background:none;border:0;box-shadow:none;poi
 #carta img{position:absolute;left:5.5%;top:4.24%;width:89%;height:91.52%;image-rendering:pixelated;object-fit:fill}
 #carta b{top:9%;font:400 30px/34px Caprasimo,Georgia,serif;padding:2px 12px 5px;border:0;color:var(--scuro)}
 #carta .si{left:9%;background:var(--rosa)}
-#carta .no{right:9%;background:var(--crema)}
+#carta .no{right:5%;background:var(--crema);font-size:min(28px,6.2vw)}
 #carta.male .corpo-carta{background:#e0203c}
 #carta.bene .corpo-carta{background:var(--crema)}
 #carta.disco .corpo-carta{background:var(--rosa)}
-#stato{padding:0 16px;height:36px;flex:none;align-items:center;background:var(--scuro);color:var(--crema);font:600 18px/36px Jost,'Century Gothic',sans-serif}
-#guai{gap:7px}
-#stato #guai b{display:inline;color:inherit;font-weight:600;font-size:18px;margin-right:3px}
-#guai i{width:14px;height:14px;border-radius:50%;border:2px solid var(--crema)}
-#guai i.on{background:#ff5a3c;border-color:#ff5a3c}
-#guai.allarme i:last-child{animation:ultimo .6s steps(2) infinite}
-@keyframes ultimo{50%{background:#ff5a3c;border-color:#ff5a3c}}
-#dice{position:static;z-index:auto;background:none;border:0;box-shadow:none;padding:0;color:inherit;font-size:18px;white-space:nowrap}
-#dice.male,#dice.bene{background:none}
-#dice.male{color:#ff9a84}
-#dice.bene{color:#ffd980}
-footer #chiudi{order:-1}
-footer{padding:0;gap:0;background:var(--scuro)}
-footer .tasto{border:0;box-shadow:none;min-height:0;height:calc(92px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);font:400 34px/38px Caprasimo,Georgia,serif;background:var(--rosa);color:var(--scuro)}
-footer .tasto.due{background:var(--crema)}
-footer .tasto:active:not(:disabled){transform:none;box-shadow:none;filter:brightness(.88)}
-footer .tasto:focus-visible{outline-offset:-6px;outline-color:var(--scuro)}
-footer .tasto span{gap:12px}
-footer .tasto em{font:600 18px/22px Jost,'Century Gothic',sans-serif;opacity:1}
-footer svg{width:26px;height:24px;fill:none;stroke:currentColor;stroke-width:4.5}
-header svg{display:block}
-@media (max-height:720px){footer .tasto{height:calc(74px + env(safe-area-inset-bottom));font-size:30px}}
-@media (max-height:600px){footer .tasto{height:60px;font-size:27px}#cFesta{font-size:46px;line-height:48px}header{padding-top:3px}#titolo{font-size:28px;line-height:32px}}
-@media (max-width:340px){#targhetta,#stato,#stato #guai b,#dice{font-size:16px}#guai{gap:5px}#stato{padding:0 10px}#targhetta span{padding:4px 8px}}
-#cNotte{white-space:nowrap}
-#cFesta.lunga{font-size:44px}
-.notte #titolo span{background:var(--scuro);padding:2px 14px 6px}
-@media (max-height:600px){footer .tasto{height:64px;line-height:29px;gap:0}footer .tasto em{font-size:16px;line-height:18px}}
+/* ---- la plancia: due dischi da premere e in mezzo lo strumento della noia ---- */
+.plancia,.piede{position:relative;flex:none;background:var(--scuro);color:var(--crema)}
+.plancia{--d:min(128px,32vw,17.5vh);display:flex;align-items:center;justify-content:space-between;gap:6px;height:calc(var(--d) + 34px + env(safe-area-inset-bottom));padding:18px 10px calc(8px + env(safe-area-inset-bottom))}
+/* le fasce anni Settanta corrono in cima a ogni base */
+.plancia::before,.piede::before{content:'';position:absolute;left:0;right:0;top:0;height:12px;background:linear-gradient(#d62a43 3px,#ffb21c 3px 6px,#16877c 6px 9px,#ff7aa8 9px)}
+.vinile{position:relative;flex:none;width:var(--d);height:var(--d);border-radius:50%;color:var(--scuro);--l:var(--rosa);--l2:#d9497d;background:radial-gradient(circle,var(--l) 0 calc(var(--d)*.33),var(--scuro) calc(var(--d)*.335) calc(var(--d)*.355),#6b3563 calc(var(--d)*.36) calc(var(--d)*.395),#54264e calc(var(--d)*.4) calc(var(--d)*.41),#6b3563 calc(var(--d)*.415) calc(var(--d)*.445),#54264e calc(var(--d)*.45) calc(var(--d)*.46),#6b3563 calc(var(--d)*.465));box-shadow:0 0 0 calc(3px + var(--t,0)*5px) var(--l),0 8px 0 3px #150612;transform:scale(calc(1 + var(--t,0)*.05));transition:transform .08s,box-shadow .08s}
+.vinile.finge{--l:var(--crema);--l2:#d8bf93}
+/* il riflesso che gira sul disco */
+.vinile::before{content:'';position:absolute;inset:3%;border-radius:50%;background:conic-gradient(from 20deg,#fff0d200 0 6%,#fff0d24d 9% 11%,#fff0d200 15% 56%,#fff0d24d 59% 61%,#fff0d200 65%);-webkit-mask:radial-gradient(circle,#0000 72%,#000 73%);mask:radial-gradient(circle closest-side,#0000 74%,#000 75%);animation:gira 4s linear infinite}
+@keyframes gira{to{transform:rotate(1turn)}}
+#app[data-b="0"] .vinile span{animation:colpo0 .35s ease-out}#app[data-b="1"] .vinile span{animation:colpo1 .35s ease-out}
+@keyframes colpo0{from{transform:scale(1.09)}}@keyframes colpo1{from{transform:scale(1.09)}}
+.vinile:active{transform:translateY(5px) scale(.97);box-shadow:0 0 0 6px var(--l),0 2px 0 3px #150612}
+.vinile:focus-visible{outline:3px solid #fff;outline-offset:6px}
+.vinile span{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;font:400 calc(var(--d)*.205)/1.05 Caprasimo,Georgia,serif}
+.vinile svg{width:calc(var(--d)*.19);height:calc(var(--d)*.175);fill:none;stroke:currentColor;stroke-width:4.5}
+#stato{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:5px}
+#guai{width:100%;max-width:126px}
+#guai svg{display:block;width:100%;overflow:visible}
+.quadrante{fill:var(--crema)}
+.zona{fill:none;stroke-width:11;opacity:.38}
+#guai[data-n="0"] .z0,#guai[data-n="1"] .z1,#guai[data-n="2"] .z2,#guai[data-n="3"] .z3{opacity:1}
+#guai text{font:600 15px Jost,sans-serif;text-anchor:middle;fill:var(--scuro)}
+#guai .ago path{stroke:var(--scuro);stroke-width:4;stroke-linecap:round}#guai circle{fill:var(--scuro)}
+#guai.allarme .quadrante{animation:ultimo .6s steps(2) infinite}
+@keyframes ultimo{50%{fill:#ff9a84}}
+#dice{font:600 15px/18px Jost,'Century Gothic',sans-serif;text-align:center;min-height:36px;display:flex;align-items:center;text-wrap:balance}
+#dice.male{color:#ff9a84}#dice.bene{color:#ffd980}
+.plancia.finito{padding-inline:24px}.plancia.finito #stato{display:none}.plancia.finito .tasto{min-height:min(88px,calc(var(--d)*.8))}
+.notte #titolo{color:var(--crema)}
+.notte #titolo span{text-shadow:.04em .04em 0 #d62a43,.08em .08em 0 #ffb21c,.12em .12em 0 #16877c}
+@media (max-width:340px){#targhetta{font-size:16px}#targhetta span{padding:4px 8px}#dice{font-size:14px;line-height:16px}.insegna b{font-size:32px;line-height:34px}.insegna{padding-inline:11px;font-size:14px}#cNotte{gap:3px}#cNotte i{width:8px;height:14px}}
+@media (max-height:600px){header{padding-top:7px}.insegna b{font-size:30px;line-height:30px}#titolo{font-size:28px;line-height:32px}.plancia{height:calc(var(--d) + 30px + env(safe-area-inset-bottom))}#dice{min-height:32px}}
 
 /* la pedana sotto il quadro: il tempo della musica, visibile anche senza audio */
 #battito{position:absolute;left:0;top:0;z-index:11;height:32px;pointer-events:none;--c:0}
@@ -124,11 +147,15 @@ header svg{display:block}
 .velo>*{position:relative}
 .velo .parete{position:absolute;inset:0;width:100%;height:100%}
 .velo h1{font:400 44px/44px Caprasimo,Georgia,serif}
-.velo .tasto{flex:none;height:calc(84px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:var(--rosa);color:var(--scuro);font:400 38px/42px Caprasimo,Georgia,serif}
-.velo .tasto:active,.dentro .tasto:active{filter:brightness(.88)}
-.velo .tasto:focus-visible{outline-color:var(--scuro);outline-offset:-6px}
+/* il titolo a strisce: quattro ombre piene, una per colore */
+.velo .strisce{text-shadow:.035em .035em 0 #d62a43,.07em .07em 0 #ffb21c,.105em .105em 0 #16877c,.14em .14em 0 #2f5fb8}
+.piede{display:flex;flex-direction:column;gap:12px;padding:26px 24px calc(20px + env(safe-area-inset-bottom));text-align:center}
+.piede p{font-size:18px;line-height:23px}
+.piede .tasto{flex:none;min-height:66px}
+#app[data-b="0"] #via{animation:pulsa0 .35s ease-out}#app[data-b="1"] #via{animation:pulsa1 .35s ease-out}
+@keyframes pulsa0{from{scale:1.035}}@keyframes pulsa1{from{scale:1.035}}
 .ritratto{background-size:700% 100%;background-repeat:no-repeat;image-rendering:pixelated;aspect-ratio:56/72}
-.riga{flex:none;display:flex;justify-content:space-between;gap:12px;background:var(--scuro);color:var(--crema);padding:10px 18px;min-height:42px}
+.riga{display:flex;justify-content:space-between}
 .coro{display:flex;margin-top:auto;padding:0 4px}
 .coro>*{flex:1;min-width:0}
 /* copertina */
@@ -147,51 +174,126 @@ header svg{display:block}
 .di-notte .opera img{display:none}.di-notte .opera .disco{display:block}
 .copertina .notte-si,.di-notte .giorno{display:none}.copertina.di-notte .notte-si{display:block}
 .velo.copertina h1{line-height:.86;font-size:min(88px,22vw,14vh)}
-/* lo sapevi che? */
-.sapevi h1{padding:16px 18px 0}
-.sapevi .opera{padding:4px;margin:10px 0;min-height:110px}
-.sapevi .opera img{border-width:9px;max-width:80%}
-.sapevi .gira:focus-visible{outline-color:var(--scuro)}
-.racconto{flex:none;background:var(--crema);padding:14px 18px 16px;font-size:20px;line-height:26px}
-.autore{font-size:16px;line-height:21px;margin-top:10px}
-.dentro .storia,.dentro .autore{padding:0 18px;margin:0}
+/* la carta di un'opera: Lo sapevi che? */
+.sapevi{background:var(--scuro)}
+.palco{flex:1;min-height:170px;overflow:hidden;display:grid;place-items:start center;padding-top:28px}
+.solchi{position:absolute;inset:0;width:100%;height:100%}
+.solchi circle{stroke:var(--scuro);stroke-width:3;transition:fill .12s}
+.appeso{position:relative;background:var(--crema);padding:9px;outline:7px solid var(--scuro);transform:rotate(-2deg);cursor:pointer;animation:appendi .55s cubic-bezier(.2,1.5,.4,1) both}
+.appeso img{display:block;width:100%;height:100%;object-fit:cover}
+.di-notte .appeso{padding:0;outline-color:var(--crema);transform:rotate(2deg)}
+.di-notte .appeso img{image-rendering:pixelated}
+.appeso.volta{animation:none;transition:transform .17s ease-in;transform:rotate(-2deg) scaleX(0)}
+.di-notte .appeso:not(.volta){animation:none;transition:transform .2s ease-out}
+@keyframes appendi{from{transform:translateY(-120%) rotate(9deg)}}
+.bollo{position:absolute;left:8px;bottom:5px;width:104px;height:104px;transform:rotate(-12deg);animation:bollo .4s .35s cubic-bezier(.2,1.7,.4,1) both;pointer-events:none}
+.bollo path{fill:var(--rosa);stroke:var(--scuro);stroke-width:3}
+.bollo text{font:400 18px Caprasimo,Georgia,serif;text-anchor:middle;fill:var(--scuro)}
+.bollo .che{font-size:31px}
+@keyframes bollo{from{transform:scale(0) rotate(60deg)}}
+.fascette{flex:none;display:flex;flex-direction:column;border-top:3px solid var(--scuro)}
+.fascette i{height:5px}
+.racconto{flex:none;background:var(--crema);padding:14px 18px 18px;font-size:18px;line-height:24px}
+.velo.sapevi h1{font-size:33px;line-height:35px;text-wrap:balance}
+.velo.sapevi h1.lungo{font-size:27px;line-height:30px}
+.autore{font-size:15px;line-height:19px;margin:5px 0 11px;color:#6b4a5e}
+.autore b{color:var(--scuro)}
+.gancio{font:400 21px/26px Caprasimo,Georgia,serif;color:#b8203a;margin-bottom:5px;text-wrap:balance}
+.piede.coppia{flex-direction:row;gap:26px;padding-inline:22px}
+.piede.coppia .tasto{flex:1;padding-inline:8px;min-height:60px;font-size:24px;line-height:26px}
+.coppia .gira{background:#5b2a53;color:var(--crema);box-shadow:inset 0 -7px 0 #401a3a,0 0 0 4px var(--scuro),0 0 0 7px var(--crema)}
+.di-notte .coppia .gira{background:#ffb21c;color:var(--scuro);box-shadow:inset 0 -7px 0 #cf8010,0 0 0 4px var(--scuro),0 0 0 7px var(--crema)}
+.fascette{display:none}
 /* fra una sala e l'altra */
-.esito{display:flex;align-items:center;gap:12px;padding:12px 18px}
-.esito b,.totale b{font:400 62px/64px Caprasimo,Georgia,serif}
-.chi{margin-top:auto;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;min-height:0}
-.chi>div:last-child{order:-1;margin:0 18px 14px;padding:10px 16px 12px;background:var(--crema)}
-.chi .ritratto{height:min(46vh,360px);margin-left:2px}
-.prossima .riga{justify-content:center;font-size:19px}
+.testa{display:flex;align-items:center;gap:20px;padding:20px 20px 0;font-size:18px;line-height:22px}
+.insegna.grande b{font-size:54px;line-height:52px}
+.insegna.enorme b{font-size:min(92px,23vw);line-height:.98}
+.insegna.grande,.insegna.enorme{padding:14px 20px 15px;border-radius:20px}
+.chi{flex:1;min-height:0;display:flex;align-items:flex-end;position:relative}
+.chi .ritratto{height:min(84%,350px);margin-left:4px;position:relative}
+.numero{position:absolute;right:14px;top:-8px;font:400 min(300px,46vh)/.9 Caprasimo,Georgia,serif;color:#fff0d259}
+.cartello{position:absolute;right:16px;bottom:34px;max-width:56%;background:var(--crema);padding:12px 16px 14px;border-radius:16px;box-shadow:0 0 0 4px var(--scuro);transform:rotate(-2deg)}
+.velo .cartello h1{font-size:27px;line-height:28px}
+.cartello p{margin-top:5px;font-size:16px;line-height:20px}
+.strada{display:flex;justify-content:center;gap:9px}
+.strada i{font:400 18px/36px Caprasimo,Georgia,serif;width:38px;height:42px;border-radius:19px 19px 0 0;background:#5b2a53;color:#b48aab;padding-top:4px}
+.strada .si{background:var(--k);color:var(--crema)}
+.strada .qui{background:var(--crema);color:var(--scuro);box-shadow:0 0 0 3px var(--rosa)}
+/* ---- gli indizi ---- */
+.ombra{position:absolute;inset:0;background:var(--scuro);opacity:.38;transform-origin:50% 100%;will-change:transform}
+.occhi{position:absolute;left:-15%;top:46%;width:34%;z-index:-1;transform:translateX(90%);transition:transform .14s cubic-bezier(.2,1.5,.4,1)}
+.occhi.su{transform:none;z-index:2}
+.occhi circle{fill:#fff;stroke:var(--scuro);stroke-width:3}.occhi .pu{fill:var(--scuro);stroke:none}
+.nota{position:absolute;left:0;top:0;width:46px;height:54px;z-index:31;pointer-events:none}
+.nota svg,.suono{overflow:visible}
+.nota path,.suono path{fill:none;stroke:var(--scuro);stroke-width:5;stroke-linejoin:round;stroke-linecap:round}
+.nota ellipse,.suono ellipse{fill:var(--rosa);stroke:var(--scuro);stroke-width:3}
+.nota.n1>svg>ellipse{fill:#ffd23f}
+.nota .bordo *,.suono .bordo *{stroke:var(--crema)!important;stroke-width:11!important}
+.nota.stona{width:54px;height:62px}.nota.stona path,.nota.stona ellipse,.mini.t-nota .suono path,.mini.t-nota .suono ellipse{stroke:#4b4549;fill:#a39ca0}.nota.stona path,.mini.t-nota .suono path{fill:none}
+/* la dimostrazione prima di entrare */
+.prova{display:flex;justify-content:center;gap:46px;margin-top:8px}
+.mini{width:92px;display:flex;flex-direction:column;align-items:center;gap:5px}
+.sta{position:relative;width:63px;height:83px}
+.cor,.om{position:absolute;inset:0}
+.cor{background:#5b2a53;padding:3px;animation:saltello var(--bt) infinite;transform-origin:50% 100%}
+.cor img{display:block;width:100%;height:100%;object-fit:cover}
+.om{display:none;background:#7d4a73;transform:translate(8px,5px)}
+.conombra .om{display:block;animation:saltello2 var(--bt) infinite}.conombra.t-ombra .om{animation:none}
+@keyframes saltello{0%,100%{transform:none;animation-timing-function:cubic-bezier(.2,.6,.4,1)}50%{transform:translateY(-13px) rotate(5deg);animation-timing-function:cubic-bezier(.6,0,.8,.4)}}
+@keyframes saltello2{0%,100%{transform:translate(8px,5px);animation-timing-function:cubic-bezier(.2,.6,.4,1)}50%{transform:translate(8px,-8px) rotate(5deg);animation-timing-function:cubic-bezier(.6,0,.8,.4)}}
+.mini .occhi{width:32px;left:-17px;top:30px;animation:sbircia calc(var(--bt)*2) steps(1) infinite}
+@keyframes sbircia{0%{transform:translateX(24px);z-index:-1}45%{transform:none;z-index:2}95%{transform:translateX(24px);z-index:-1}}
+.suono{position:absolute;right:-31px;top:4px;width:27px;height:32px;animation:suona var(--bt) ease-out infinite}
+@keyframes suona{0%{opacity:0;transform:translateY(8px)}25%{opacity:1}100%{opacity:0;transform:translate(5px,-22px)}}
+.mini.t-nota .suono{animation-name:stona}@keyframes stona{0%{opacity:0}25%{opacity:1;transform:rotate(25deg)}100%{opacity:0;transform:translate(8px,40px) rotate(90deg)}}
+.mini small{font:600 14px/16px Jost,sans-serif;white-space:nowrap}
+.mini figcaption{font:400 17px/20px Caprasimo,Georgia,serif;color:var(--rosa)}.mini+.mini figcaption{color:var(--crema)}
+.piede p b,.nota-sfida b{font:400 18px/22px Caprasimo,Georgia,serif;color:#ffd23f}
+.nota-sfida{margin:0 18px;padding:10px 14px 12px;border-radius:14px;background:var(--scuro);color:var(--crema)}
+.punti.scritta{left:0;right:0;text-align:center;font-size:34px;line-height:38px;color:#ffd23f}
+/* le cornici: crema, d'oro, di specchi */
+#scena .posto.l2,.casella.l2{background:linear-gradient(135deg,#ffd23f,#fff2a8 35%,#d9930f 60%,#ffd23f)}
+#scena .posto.l3,.casella.l3{background:conic-gradient(#5ce1e6,#fff0d2,#ff7aa8,#ffd23f,#5ce1e6,#fff0d2,#ff7aa8,#ffd23f,#5ce1e6)}
+.novita{position:absolute;right:10px;top:10px;padding:7px 13px 9px;border-radius:14px;background:#ffd23f;color:var(--scuro);font:400 17px/20px Caprasimo,Georgia,serif;text-align:center;box-shadow:0 0 0 3px var(--scuro);transform:rotate(6deg);animation:bollo .4s .5s cubic-bezier(.2,1.7,.4,1) both}
+/* l'album */
+.album{background:#16877c}
+.album .testa{padding-top:16px;justify-content:space-between}
+.caselle{flex:1;min-height:0;display:grid;grid-template:repeat(5,minmax(0,1fr))/repeat(5,minmax(0,1fr));gap:8px 6px;padding:14px 12px 16px;place-items:center}
+.casella{height:100%;aspect-ratio:3/4;max-width:100%;padding:3px;background:var(--crema);box-shadow:0 0 0 2px var(--scuro);overflow:hidden}
+.casella img{display:block;width:100%;height:100%;object-fit:cover}
+div.casella{background:#0f6059;box-shadow:inset 0 0 0 2px #2a9d90}
+.casella i{display:block;width:100%;height:100%;background:url(sagome.webp) 0 0/500% 500%;opacity:.28}
+.casella.l2,.casella.l3{padding:5px}
+.piede .coppia .tasto{min-height:64px}
+.piede .coppia{display:flex;gap:26px}.piede .coppia .tasto{flex:1;padding-inline:8px;font-size:25px;line-height:27px}
+
 /* finale */
 .fine{background:var(--scuro);color:var(--crema)}
-.fine h1{padding:22px 18px 0;max-width:330px}
-.totale{display:flex;align-items:center;gap:12px;padding:10px 18px}
-.totale b{font-size:92px;line-height:92px;color:#ffd980}
-.totale i{font-style:normal;color:#ffb3cd}
-.totale span,.fine h1{text-shadow:none}
-.fine .coro span{display:block;text-align:center;background:var(--crema);color:var(--scuro);line-height:34px;margin:0 2px}
-.fine .coro span.si{background:var(--rosa)}
-.fine .coro{padding-bottom:14px}
+.fine h1{padding:22px 20px 4px;max-width:340px}
+.fine .insegna{box-shadow:0 0 0 3px var(--crema)}
+.testa i{font-style:normal;color:#ffb3cd}.prossima .testa i{display:inline-block;margin-top:5px;padding:2px 10px 3px;border-radius:99px;background:var(--scuro);color:#ffd23f}
+.fine .coro span{display:block;text-align:center;background:#5b2a53;color:var(--crema);line-height:32px;margin:0 3px;border-radius:0 0 12px 12px}
+.fine .coro span.si{background:var(--rosa);color:var(--scuro)}
+.fine .coro{padding-bottom:16px}
 /* foglio dal basso */
 #foglio{position:absolute;inset:0;background:#2a0f26b0;z-index:8;display:flex;align-items:flex-end}
-.dentro{width:100%;max-height:92%;overflow:auto;background:var(--crema);color:var(--scuro);display:flex;flex-direction:column;gap:14px;padding-top:18px;animation:sale .2s ease-out}
+.dentro{width:100%;border-radius:28px 28px 0 0;max-height:92%;overflow:auto;background:var(--crema);color:var(--scuro);display:flex;flex-direction:column;gap:14px;padding-top:18px;animation:sale .2s ease-out}
 @keyframes sale{from{transform:translateY(60%)}}
 .dentro h3{font:400 32px/36px Caprasimo,Georgia,serif;padding:0 18px}
 .passi{display:flex;flex-direction:column;gap:12px;padding:0 18px}
 .passi div{display:flex;gap:14px;align-items:center}
-.segno{flex:none;width:48px;height:48px;display:flex;align-items:center;justify-content:center;background:#ebb034}
+.segno{border-radius:14px;overflow:hidden;flex:none;width:48px;height:48px;display:flex;align-items:center;justify-content:center;background:#ebb034}
 .segno svg{width:26px;height:24px;fill:none;stroke:currentColor;stroke-width:4.5}
 .segno.balla{background:var(--rosa)}
 .segno.cornice{background:conic-gradient(var(--crema) 0 35%,var(--scuro) 35%);outline:2px solid var(--scuro);outline-offset:-2px;position:relative}
 .segno.cornice::after{content:'';width:30px;height:30px;background:#ebb034}
 .segno.fasce{background:repeating-linear-gradient(90deg,#d62a43 0 12px,#16877c 12px 24px,#ffb21c 24px 36px,#2f5fb8 36px 48px)}
-.dentro .fila{display:flex}
-.dentro .tasto{flex:1 0 auto;height:calc(66px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:var(--rosa);font:400 26px/30px Caprasimo,Georgia,serif}
-.dentro .tasto.due{background:#ebb034}
-.doppia{display:flex;gap:14px;padding:0 18px;text-align:center}
-.doppia figure{flex:1}
-.doppia img{width:100%;border:8px solid var(--scuro);image-rendering:pixelated;display:block;margin-bottom:6px}
-@media (max-height:620px){.racconto{font-size:18px;line-height:23px;padding:10px 16px 12px}.autore{font-size:15px;line-height:19px;margin-top:7px}.velo .tasto{height:66px;font-size:32px}.velo h1{font-size:36px;line-height:38px}.totale b{font-size:72px;line-height:72px}.dentro{gap:10px;padding-top:12px}.passi{gap:8px}}
+.dentro .fila{display:flex;gap:24px;background:var(--scuro);padding:20px 20px calc(20px + env(safe-area-inset-bottom))}
+.dentro .tasto{padding-inline:10px;font-size:23px;line-height:26px}
+.dentro .tasto.due{background:#ffb21c;box-shadow:inset 0 -7px 0 #cf8010,0 0 0 4px var(--scuro),0 0 0 7px var(--crema)}
+@media (max-height:700px){.racconto{font-size:17px;line-height:22px;padding:10px 16px 13px}.velo.sapevi h1{font-size:28px;line-height:30px}.velo.sapevi h1.lungo{font-size:23px;line-height:26px}.gancio{font-size:19px;line-height:23px}.bollo{width:92px;height:92px}.palco{padding-top:20px}}
+@media (max-height:620px){.racconto{font-size:16px;line-height:20px;padding:8px 14px 10px}.velo.sapevi h1{font-size:25px;line-height:27px}.velo.sapevi h1.lungo{font-size:21px;line-height:24px}.autore{font-size:14px;line-height:17px;margin:3px 0 7px}.gancio{font-size:18px;line-height:21px}.bollo{width:78px;height:78px}.velo h1{font-size:36px;line-height:38px}.dentro{gap:10px;padding-top:12px}.passi{gap:8px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 /* ---- la noia: i quadri in pista perdono colore insieme alla parete ---- */
@@ -200,3 +302,8 @@ header svg{display:block}
 #scena[data-noia="1"] #pista canvas{filter:saturate(.45)}
 #scena[data-noia="2"] #pista canvas{filter:saturate(.15)}
 #scena[data-noia="3"] #pista canvas{filter:grayscale(1)}
+@media (max-width:340px),(max-height:600px){.velo .cartello h1{font-size:22px;line-height:23px}.cartello{bottom:20px;padding:9px 13px 11px}.dentro .tasto{font-size:20px}.dentro .fila{gap:20px;padding-inline:16px}.testa{gap:14px;font-size:16px;line-height:19px}.insegna.grande b{font-size:44px;line-height:42px}}
+@media (max-height:620px){.prova .sta{width:39px;height:51px}.prova{gap:36px;margin-top:4px}.prossima .piede{gap:8px;padding-block:20px 16px}.prossima .piede .tasto{min-height:56px}.piede p{font-size:16px;line-height:20px}.punti.scritta{font-size:27px}}
+.fine .testa{flex-wrap:wrap;gap:10px 18px}
+.dentro .fila{position:sticky;bottom:0;flex:none}
+@media (prefers-reduced-motion:reduce){.mini .occhi{transform:none;z-index:2}}

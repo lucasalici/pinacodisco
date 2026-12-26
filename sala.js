@@ -12,7 +12,8 @@ const Sala=(()=>{
   const pronta=i=>i.complete&&i.naturalWidth>0,lim=(v,a,b)=>Math.max(a,Math.min(b,v));
   const img=s=>{const i=new Image();i.src=s;return i};
   // o- originale; d- ed e- i due fotogrammi Disco, che si alternano a ogni colpo quando si balla
-  const ARTI={};for(const k of Object.keys(Q))ARTI[k]=['o-','d-','e-'].map(p=>img(p+k+'.png'));
+  // 300x400 ciascuno. Si caricano sala per sala, nell'ordine in cui i quadri arrivano alla porta
+  const ARTI={},arte=k=>ARTI[k]||(ARTI[k]=['o-','d-','e-'].map(p=>img(p+k+'.webp')));
   for(let i=1;i<6;i++)img('g'+i+'.png');
   const COLORI=['#f59cc0','#6fd3c8','#ffd23f','#ffffff'],NOTTE='#2a0f26';
   // un muro per sala: tinta, fascia spenta
@@ -44,7 +45,7 @@ const Sala=(()=>{
   function disponi(){
     const W=sc.clientWidth,H=sc.clientHeight,n=Math.max(S.posti,S.pista.length),g=Math.round(W*.235),passo=(W-g)/n;
     const folla=n>4,w=Math.floor(folla?Math.min(passo*1.5,W*.19,H*.15):Math.min(passo-4,H*.16)),su=folla?Math.round(alt(w)*.4):0,cima=H-alt(w)-su;
-    const alto=H>520?82:68,cw=Math.floor(Math.min(W*.65,(cima-alto-78)/alt(1)));
+    const alto=H>520?88:66,cw=Math.floor(Math.min(W*.65,(cima-alto-78)/alt(1)));
     geo={W,H,g,passo,n,cima,carta:{x:(W-cw)/2,y:alto+Math.max(0,(cima-alto-78-alt(cw))*.45),w:cw},posti:[]};
     for(let i=0;i<n;i++)geo.posti.push({x:lim(g+passo*(i+.5)-w/2,0,W-w-(folla?3:0)),y:H-alt(w)-(i%2?su:0),w,z:i%2?4:6});
     geo.vuoti=geo.posti;
@@ -88,15 +89,15 @@ const Sala=(()=>{
   let viste=new Map(),uscenti=[],vuoti=[],reaz=null,balloFino=0;
   const ora=()=>performance.now();
   function crea(c,da){
-    const e=document.createElement('button'),k=document.createElement('canvas');k.width=150;k.height=200;e.append(k);
-    e.setAttribute('aria-label',Q[c.k].n);e.className='posto';e.onclick=()=>scheda(c.k);
-    const x=k.getContext('2d');x.imageSmoothingEnabled=false;
+    const e=document.createElement('button'),k=document.createElement('canvas');k.width=300;k.height=400;e.append(k);
+    e.setAttribute('aria-label',Q[c.k].n);e.className='posto l'+Album.livello(c.k);e.onclick=()=>scheda(c.k);
+    const x=k.getContext('2d');x.imageSmoothingEnabled=false;x.scale(2,2);
     return{c,e,x,p:0,meta:0,vel:1,copione:[],r:da||geo.carta,l:new Float32Array(300),stato:'',seme:Math.random()*999|0,davanti:false};
   }
   const recita=(v,passi)=>{v.vel=1;v.copione=passi};
   const alPosto=v=>()=>geo.posti[S.pista.indexOf(v.c)]||v.r;
   function mostra(balla,da){
-    disponi();const t=ora();
+    disponi();const t=ora();for(let i=S.coda.length;i--;)arte(S.coda[i].k);
     for(const[c,v]of viste)if(!S.pista.includes(c)){viste.delete(c);uscenti.push(v);v.e.disabled=true;recita(v,[{d:200,poi:()=>{v.e.remove();uscenti=uscenti.filter(u=>u!==v)}}])}
     for(const c of S.pista)if(!viste.has(c)){
       const v=crea(c,da);viste.set(c,v);P.appendChild(v.e);for(const u of viste.values())if(u!==v)u.vel=3;
@@ -116,17 +117,17 @@ const Sala=(()=>{
   // le tessere: il quadro gira a pezzetti, come una palla a specchi, dall'alto in basso
   const TURNO=Array.from({length:300},(_,i)=>{const x=i%15,y=i/15|0;return(y/19*.62+Math.abs(x-7)/7*.14+((i*7919)%101)/101*.24)*.62}),DURA=.38;
   function dipingi(v,t,balla){
-    const[o,d]=ARTI[v.c.k],x=v.x,p=v.p;
+    const[o,d]=arte(v.c.k),x=v.x,p=v.p;
     if(p<=0||!pronta(d)){if(v.stato!=='o'&&pronta(o)){x.drawImage(o,0,0,150,200);v.stato='o'}return}
     // i riflessi girano solo quando si balla
-    if(p>=1){const q=calmo.matches||!balla?0:t/90|0;if(v.stato!==q){const e=ARTI[v.c.k][2];x.drawImage(q&&e&&pronta(e)&&Math.floor(battiti)%2?e:d,0,0,150,200);v.stato=q}return}
+    if(p>=1){const q=calmo.matches||!balla?0:t/90|0;if(v.stato!==q){const e=arte(v.c.k)[2];x.drawImage(q&&e&&pronta(e)&&Math.floor(battiti)%2?e:d,0,0,150,200);v.stato=q}return}
     if(calmo.matches){x.drawImage(o,0,0,150,200);x.globalAlpha=p;x.drawImage(d,0,0,150,200);x.globalAlpha=1;v.stato='t';return}
     if(v.stato!=='t'){v.l.fill(-1);v.stato='t'}
     for(let i=0;i<300;i++){
       const l=lim((p-TURNO[i])/DURA,0,1);if(l===v.l[i])continue;v.l[i]=l;
       const X=i%15*10,Y=(i/15|0)*10,w=Math.round(Math.abs(1-2*l)*10);
       if(w<10){x.fillStyle=COLORI[(i*31+v.seme)%4];x.fillRect(X,Y,10,10)}
-      if(w)x.drawImage(l<.5?o:d,X,Y,10,10,X+(10-w>>1),Y,w,10);
+      if(w)x.drawImage(l<.5?o:d,X*2,Y*2,20,20,X+(10-w>>1),Y,w,10);
     }
   }
   const molla=u=>1+2*(u-1)**3+(u-1)**2,mix=(a,b,k)=>({x:a.x+(b.x-a.x)*k,y:a.y+(b.y-a.y)*k,w:a.w+(b.w-a.w)*k});
@@ -136,7 +137,7 @@ const Sala=(()=>{
       const s=v.copione[0];
       if(s.q==null){s.q=0;s.da=v.r;s.p0=v.p;s.att=0}
       // se l'immagine non e' ancora arrivata si aspetta, ma non piu' di un secondo e mezzo
-      if(s.a===1&&!pronta(ARTI[v.c.k][1])&&(s.att+=dt)<1500)return;
+      if(s.a===1&&!pronta(arte(v.c.k)[1])&&(s.att+=dt)<1500)return;
       const uso=Math.min(r,Math.max(0,s.d-s.q));s.q+=uso;r-=uso;const u=s.d>0?Math.min(1,s.q/s.d):1;
       if(s.r)v.r=mix(s.da,s.r(),calmo.matches?1:molla(u));
       if(s.a!=null)v.p=s.p0+(s.a-s.p0)*u;

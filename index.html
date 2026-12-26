@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Pinacodisco</title>
-<meta name="description" content="Un gioco di ritmo per telefono: chi va a tempo balla, chi va fuori tempo resta al museo. Venticinque quadri famosi, cinque sale e un guardasala che si annoia.">
+<meta name="description" content="Un gioco di ritmo per telefono: chi va a tempo balla, chi finge si smaschera. Venticinque quadri famosi, cinque sale e un guardasala che si annoia.">
 <meta name="theme-color" content="#2a0f26">
 <link rel="icon" href="favicon.png" type="image/png" sizes="48x48">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -14,14 +14,17 @@
 <body>
 <div id="app">
   <header>
-    <div id="cFesta">0</div>
-    <div id="cNotte"></div>
+    <div class="insegna"><b id="cFesta">0</b><span>festa</span><i id="molti" hidden></i></div>
+    <div id="cNotte" role="img"></div>
     <button class="quad" id="mappa" aria-label="Come si gioca"></button>
     <button class="quad" id="audio" aria-label="Spegni la musica"></button>
   </header>
   <div id="scena"><svg id="muro" aria-hidden="true" preserveAspectRatio="none"></svg><div id="guardie" aria-hidden="true"></div><div id="pista"></div><div id="titolo" hidden></div></div>
-  <div id="stato"><div class="gruppo" id="guai" role="img"></div><div id="dice" role="status"></div></div>
-  <footer><button class="tasto" id="apri"></button><button class="tasto due" id="chiudi"></button></footer>
+  <footer class="plancia">
+    <button class="vinile finge" id="chiudi"></button>
+    <div id="stato"><div id="guai" role="img"></div><div id="dice" role="status"></div></div>
+    <button class="vinile balla" id="apri"></button>
+  </footer>
   <div class="velo" id="velo" hidden></div>
   <div id="foglio" hidden><div class="dentro" role="dialog" aria-modal="true"></div></div>
 </div>
@@ -29,6 +32,7 @@
 <script src="storie.js"></script>
 <script src="musica.js"></script>
 <script src="sala.js"></script>
+<script src="album.js"></script>
 <script src="ui.js"></script>
 </body>
 </html>

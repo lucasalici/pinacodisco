@@ -1,4 +1,4 @@
-[![Tre momenti del gioco: un quadro a tempo con le luci, il guardasala che si annoia e la sala che balla](anteprima.png)](https://lucasalici.github.io/pinacodisco/)
+[![Quattro momenti del gioco: un quadro che sbircia il guardasala, la sala che balla, la storia di un'opera e l'album delle carte](anteprima.png)](https://lucasalici.github.io/pinacodisco/)
 
 # Pinacodisco
 
@@ -10,11 +10,19 @@ C'è una pinacoteca ribelle che vuole diventare una discoteca e far festa. Servo
 
 ## Come si gioca
 
-Un quadro alla volta si presenta sulla pista. Se ha voglia di ballare trascinalo a destra, se no a sinistra. Si capisce da come si muove: chi ha voglia atterra quando si accendono le luci sotto di lui, chi sta fermo o atterra a luci spente resta al museo.
+Un quadro alla volta si presenta sulla pista. Se balla davvero trascinalo a destra, se finge a sinistra. Chi balla atterra quando si accendono le luci sotto di lui. Chi finge è un guastafeste e prima o poi si tradisce.
 
-Hai pochi battiti per decidere: il tempo è la cornice che si consuma. Se sbagli arriva la noia. La sala perde colore, la musica perde uno strumento e il guardasala guarda l'orologio. Tre risposte giuste di fila riaccendono tutto, ma alla terza noia la sala chiude. Se riempi la pista la sala balla e la festa della serata raddoppia.
+Ogni sala aggiunge un indizio:
 
-Le sale sono cinque, ognuna con la sua parete e il suo guardasala. Di sala in sala l'indizio si fa più difficile.
+1. **Il Signor Silenzio:** chi finge sta fermo o va fuori tempo.
+2. **La Signora Non-Toccare:** chi finge stona, con note grigie e storte.
+3. **Il Cordone Rosso:** chi finge sbircia il guardasala.
+4. **Niente Flash:** chi finge ha l'ombra ferma.
+5. **Il Direttore:** chi finge ha il cartellino con il nome di un altro quadro.
+
+Hai pochi battiti per decidere: il tempo è la cornice che si consuma. Se sbagli arriva la noia. La sala perde colore, la musica perde uno strumento e il guardasala guarda l'orologio. Alla terza noia la sala chiude. Se riempi la pista la sala balla e la festa della serata raddoppia.
+
+Ogni quadro che fai ballare entra nell'album delle 25 carte Disco. C'è anche una sfida alla volta da vincere. Album, record e sfide restano nel telefono di chi gioca.
 
 ## Lo sapevi che?
 
@@ -26,17 +34,21 @@ Sono 25, dalla Gioconda all'Urlo, con due versioni: l'originale e quella Disco. 
 
 ## Com'è fatto
 
-È un gioco web in pixel art, pensato per lo smartphone in verticale. Ci sono manifest e icone per metterlo nella schermata iniziale del telefono. HTML, CSS e JavaScript, senza librerie e senza niente da compilare. Il suono è generato dal codice con la Web Audio API.
+È un gioco web in pixel art, pensato per lo smartphone in verticale. Ci sono manifest e icone per metterlo nella schermata iniziale del telefono. HTML, CSS e JavaScript, senza librerie e senza niente da compilare. La musica sono cinque brani originali, uno per sala, divisi in sei tracce che si accendono man mano che la pista si riempie. Gli effetti sono generati dal codice con la Web Audio API.
 
-Per provarlo senza connessione basta scaricare la cartella e aprire `index.html`.
+Per provarlo senza connessione basta scaricare la cartella e aprire `index.html`. In questo caso il browser può non caricare le tracce: allora suona una versione più semplice, generata dal codice.
 
 - `logica.js`: le regole, i quadri e le sale
 - `sala.js`: le pareti, il guardasala e la trasformazione dei quadri
-- `ui.js`: i testi, i tasti, la pista luminosa e le schermate
+- `ui.js`: i testi, i tasti, la pista luminosa, gli indizi e le schermate
+- `album.js`: l'album delle carte e le sfide
 - `storie.js`: le storie di "Lo sapevi che?"
 - `musica.js`: la musica e gli effetti
-- `o-*.png`: i quadri originali
-- `d-*.png` ed `e-*.png`: i due fotogrammi delle versioni Disco
+- da `s1-` a `s5-`, `colpo-*.mp3`: le tracce dei brani
+- `o-*.webp`: i quadri come si vedono in pista
+- `v-*.webp`: i quadri interi, per le storie
+- `d-*.webp` ed `e-*.webp`: i due fotogrammi delle versioni Disco
+- `sagome.webp`: le carte che mancano all'album
 - da `g1` a `g5`: i cinque guardasala
 
 Il gioco è ancora in lavorazione.
@@ -44,6 +56,10 @@ Il gioco è ancora in lavorazione.
 ## Crediti
 
 La prima versione partiva da *Party House*, uno dei giochi di *UFO 50*: ogni ospite della festa, qui, è un quadro.
+
+Le immagini dei quadri vengono dalle raccolte aperte di Metropolitan Museum, Art Institute of Chicago, Rijksmuseum e Princeton University Art Museum, e da Wikimedia Commons.
+
+Gli strumenti della musica vengono dal soundfont [GeneralUser GS](https://github.com/mrbumpy409/GeneralUser-GS) di S. Christian Collins.
 
 I caratteri sono Caprasimo e Jost, con licenza SIL Open Font License (file [caprasimo-OFL.txt](caprasimo-OFL.txt) e [jost-OFL.txt](jost-OFL.txt)).
 
@@ -57,7 +73,7 @@ Le AI mi servono per provare, discutere e costruire.
 
 ## Licenza
 
-Tutti i diritti riservati. Il codice si può leggere su GitHub, ma codice, versioni Disco dei quadri, pareti, guardasala e testi non si possono copiare né riutilizzare senza il mio permesso.
+Tutti i diritti riservati. Il codice si può leggere su GitHub, ma codice, versioni Disco dei quadri, pareti, guardasala, musica e testi non si possono copiare né riutilizzare senza il mio permesso.
 
 I dipinti originali sono di pubblico dominio. I caratteri seguono la loro licenza.
 

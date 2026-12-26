@@ -1,17 +1,18 @@
-/* ---- la musica: disco anni Novanta, tutta generata dal codice ----
-   Ogni sala ha un giro originale di 16 battute (8 + 8), con pianoforte da house, basso in levare, archi e sintetizzatore.
-   Gli strati seguono la pista: con la pista vuota la musica arriva ovattata, come da dietro la porta del club;
-   ogni quadro apre il filtro e aggiunge uno strumento; a sala piena suona tutto. */
+/* ---- la musica: cinque brani disco originali, uno per sala ----
+   Ogni brano sono 16 battute in sei tracce mp3 (s1-batteria, s1-basso, ...) che girano insieme, sempre al passo con le luci.
+   Gli strati seguono la pista: con la pista vuota la musica arriva ovattata, come da dietro la porta del club; ogni quadro
+   apre la porta e accende uno strumento; a pista piena rullata, colpo d'orchestra e il tema in primo piano.
+   Se le tracce non sono ancora arrivate suona intanto il giro generato dal codice (funzione suona), sugli stessi accordi. */
 const Musica=(()=>{
-  let ctx,out,filtro,porta,pompa,rev,rumore,on=true,timer,step=0,next=0,strati=0,drop=false,zitto=0,sotto=false,spento=0; // spento = quanta noia c'e' in sala: ogni grado toglie uno strumento e chiude un po' la porta
-  const BPM=[114,118,122,126,132],SEDICI=()=>60/BPM[room]/4,GIRO=256;
+  let ctx,out,filtro,porta,alto,nastri,pompa,rev,rumore,on=true,timer,step=0,next=0,strati=0,esplode=0,nastro=null,attesa=0,colpi={},drop=false,zitto=0,sotto=false,spento=0; // spento = quanta noia c'e' in sala: ogni grado toglie uno strumento e chiude un po' la porta
+  const VOL=.8,BPM=[114,118,122,126,132],SEDICI=()=>60/BPM[room]/4,GIRO=256;
   // accordi: [fondamentale 0-11, 0 maggiore / 1 minore], uno per battuta; mot = gradini dell'accordo per il tema; ritmo = colpi del piano
   const GIRI=[
-    {a:[[9,1],[5,0],[0,0],[7,0]],b:[[2,1],[5,0],[9,1],[7,0]],ritmo:[0,3,6,10,13],mot:[4,0,0,3,0,0,4,0,5,0,4,0,3,0,2,0]},      // house al pianoforte
-    {a:[[4,1],[0,0],[7,0],[2,0]],b:[[9,1],[0,0],[2,0],[4,1]],ritmo:[0,3,6,8,11,14],mot:[5,0,4,0,0,3,0,4,0,0,3,0,2,0,3,0]},     // italodisco
-    {a:[[2,1],[10,0],[5,0],[0,0]],b:[[7,1],[10,0],[0,0],[9,0]],ritmo:[2,3,6,10,11,14],mot:[3,0,3,4,0,3,0,5,0,4,0,3,0,0,2,0]},   // eurodance
-    {a:[[11,1],[7,0],[2,0],[9,0]],b:[[4,1],[7,0],[9,0],[6,0]],ritmo:[0,3,6,9,12,14],mot:[2,3,4,3,2,3,5,3,2,3,4,3,2,4,3,2]},     // dream al pianoforte
-    {a:[[0,1],[8,0],[10,0],[7,0]],b:[[5,1],[8,0],[7,0],[7,0]],ritmo:[2,5,6,10,13,14],mot:[5,0,0,5,0,4,0,0,3,0,4,0,3,2,0,0]}];   // finale
+    {a:[[4,1],[9,0],[4,1],[9,0]],b:[[0,0],[2,0],[11,1],[4,1]],ritmo:[0,3,6,10,13],mot:[4,0,0,3,0,0,4,0,5,0,4,0,3,0,2,0]},      // funk
+    {a:[[7,1],[0,0],[5,0],[10,0]],b:[[3,0],[5,0],[2,1],[2,0]],ritmo:[0,3,6,8,11,14],mot:[5,0,4,0,0,3,0,4,0,0,3,0,2,0,3,0]},    // Philadelphia, archi in primo piano
+    {a:[[2,1],[10,0],[5,0],[0,0]],b:[[7,1],[10,0],[0,0],[9,0]],ritmo:[2,3,6,10,11,14],mot:[3,0,3,4,0,3,0,5,0,4,0,3,0,0,2,0]},   // italodisco
+    {a:[[11,1],[7,0],[2,0],[9,0]],b:[[4,1],[6,1],[7,0],[9,0]],ritmo:[0,3,6,9,12,14],mot:[2,3,4,3,2,3,5,3,2,3,4,3,2,4,3,2]},     // house filtrata
+    {a:[[0,1],[8,0],[10,0],[7,1]],b:[[5,1],[8,0],[10,0],[7,0]],ritmo:[2,5,6,10,13,14],mot:[5,0,0,5,0,4,0,0,3,0,4,0,3,2,0,0]}];  // gran finale
   // le tre note dell'accordo portate nella stessa zona della tastiera: cosi' le mani si muovono poco
   const voci=([r,m])=>[r,r+(m?3:4),r+7].map(n=>{n=n%12+60;return n>67?n-12:n}).sort((a,b)=>a-b);
   const basso=([r])=>r+36<41?r+48:r+36;
@@ -37,15 +38,59 @@ const Musica=(()=>{
     const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
     ctx=new AC();
     const comp=ctx.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=5;
-    out=ctx.createGain();out.gain.value=on?.55:0;
+    out=ctx.createGain();out.gain.value=on?VOL:0;
     filtro=ctx.createBiquadFilter();filtro.type='lowpass';filtro.frequency.value=18000;
     filtro.connect(comp);
     // il gruppo della musica: porta = quanto e' aperta la porta del club, pompa = si abbassa a ogni colpo di cassa
-    porta=ctx.createBiquadFilter();porta.type='lowpass';porta.frequency.value=800;porta.Q.value=.8;pompa=ctx.createGain();pompa.connect(porta);porta.connect(filtro);comp.connect(out);out.connect(ctx.destination);
+    porta=ctx.createBiquadFilter();porta.type='lowpass';porta.frequency.value=800;porta.Q.value=.8;pompa=ctx.createGain();pompa.connect(porta);porta.connect(filtro);comp.connect(out);
+    const tetto=ctx.createDynamicsCompressor();tetto.threshold.value=-4;tetto.knee.value=0;tetto.ratio.value=20;tetto.attack.value=.002;tetto.release.value=.08;out.connect(tetto);tetto.connect(ctx.destination); // il colpo a pista piena non deve gracchiare
     rumore=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate);const d=rumore.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+    alto=ctx.createBiquadFilter();alto.type='highpass';alto.frequency.value=20;nastri=ctx.createGain();nastri.connect(alto);alto.connect(porta);
     rev=ctx.createDelay(1);rev.delayTime.value=SEDICI()*3;const fb=ctx.createGain(),mix=ctx.createGain();fb.gain.value=.32;mix.gain.value=.3;rev.connect(fb);fb.connect(rev);rev.connect(mix);mix.connect(pompa);
-    next=ctx.currentTime+.08;timer=setInterval(programma,30);ctx.resume();
+    next=ctx.currentTime+.08;timer=setInterval(programma,30);ctx.resume();prepara(room);
+    for(const k of['mag','min'])prendi('colpo-'+k+'.mp3').then(b=>leggi(b)).then(b=>{colpi[k]=b}).catch(()=>{});
   }
+  /* ---- le tracce ----
+     Ogni mp3 ha un decimo di secondo in piu' prima e due dopo il giro, cosi' il giro si chiude senza stacchi.
+     In memoria c'e' solo la sala in cui si gioca, piu' la prossima mentre si legge la carta fra una sala e l'altra. */
+  const TRACCE=['batteria','basso','chitarra','archi','fiati','gancio'],ENTRA=[0,0,1,2,3,4],PRIMA=.1,DOPO=.2; // ENTRA = da quale strato suona ciascuna
+  const prese={},pronte={},prendi=f=>fetch(f).then(r=>r.ok?r.arrayBuffer():Promise.reject(f));
+  const leggi=b=>new Promise((si,no)=>{const p=ctx.decodeAudioData(b,si,no);if(p&&p.catch)p.catch(no)});
+  // scarica le tracce di una sala; quando il suono e' acceso le prepara anche
+  function prepara(i){
+    if(i>=GIRI.length)return;
+    prese[i]=prese[i]||Promise.all(TRACCE.map(k=>prendi('s'+(i+1)+'-'+k+'.mp3')));
+    prese[i].catch(()=>{delete prese[i]});
+    if(!ctx||pronte[i])return;
+    pronte[i]={};prese[i].then(l=>Promise.all(l.map(b=>leggi(b.slice(0))))).then(l=>{if(pronte[i])pronte[i].l=l}).catch(()=>{delete pronte[i]});
+  }
+  const giro=i=>256*60/BPM[i]/4;
+  function parte(t){
+    const l=pronte[room].l,L=giro(room);
+    // alcuni telefoni lasciano in testa il silenzio aggiunto dall'mp3: si riconosce dalla durata e si salta
+    const da=PRIMA+(l[0].duration-(PRIMA+L+DOPO)>.012?1105/44100:0);
+    const voci=l.map((b,i)=>{const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=b;s.loop=true;s.loopStart=da;s.loopEnd=da+L;g.gain.value=0;s.connect(g);g.connect(nastri);s.start(t,da);return{s,g:g.gain,v:-1,b}});
+    const z=nastri.gain,ora=ctx.currentTime;z.cancelScheduledValues(ora);z.setValueAtTime(1,ora);alto.frequency.cancelScheduledValues(ora);alto.frequency.setValueAtTime(20,ora);
+    attesa=0;nastro={room,t0:t,L,da,voci};livelli(t);for(const k in pronte)if(+k!==room)delete pronte[k];
+  }
+  function ferma(){if(!nastro)return;const t=ctx.currentTime;nastro.voci.forEach(v=>{v.g.cancelScheduledValues(t);v.g.setTargetAtTime(0,t,.03);v.s.stop(t+.25)});nastro=null}
+  // quanto sono alte le tracce adesso: gli strati meno la noia; a pista piena tutte, dal colpo in poi
+  function livelli(t){
+    const n=drop?(t>=esplode-.02?5:3):Math.max(0,strati-spento);
+    nastro.voci.forEach((v,i)=>{const q=n>=ENTRA[i]?(i===5&&!drop?.8:1):0;if(q!==v.v){v.v=q;v.g.setTargetAtTime(q,Math.max(t,ctx.currentTime),q?.035:.12)}});
+  }
+  // il disco frenato con un dito: una copia di quello che suona rallenta fino a fermarsi, sotto la musica vera aspetta in silenzio
+  function frena(dur,ritorno){
+    const t=ctx.currentTime+.01,p=((t-nastro.t0)%nastro.L+nastro.L)%nastro.L+nastro.da,m=ctx.createGain();m.gain.value=.9;m.gain.setValueAtTime(.9,t+dur*.75);m.gain.linearRampToValueAtTime(0,t+dur);m.connect(filtro);
+    nastro.voci.forEach(v=>{if(v.v<=0)return;const s=ctx.createBufferSource();s.buffer=v.b;s.loop=true;s.loopStart=nastro.da;s.loopEnd=nastro.da+nastro.L;s.playbackRate.setValueAtTime(1,t);s.playbackRate.linearRampToValueAtTime(.08,t+dur);s.connect(m);s.start(t,p);s.stop(t+dur+.02)});
+    const g=nastri.gain;g.cancelScheduledValues(t);g.setValueAtTime(0,t);if(ritorno){g.setValueAtTime(0,t+dur);g.linearRampToValueAtTime(1,t+dur+.06)}
+  }
+  // l'accordo che suona al tempo t
+  function accordo(t){const q=nastro?Math.floor((((t-nastro.t0)%nastro.L+nastro.L)%nastro.L)/nastro.L*16):step>>4;return(q>7?GIRI[room].b:GIRI[room].a)[q%4]}
+  // il colpo d'orchestra, sulla nota dell'accordo del momento
+  function colpo(t,vol){const[r,m]=accordo(t+.02),b=colpi[m?'min':'mag'];if(!b)return false;const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=b;s.playbackRate.value=2**((r>6?r-12:r)/12);g.gain.value=vol;s.connect(g);g.connect(filtro);s.start(t);return true}
+  // il prossimo battito, almeno fra `min` secondi
+  function battere(min,ogni=4){const S=SEDICI(),t0=nastro?nastro.t0:next-step*S,t=ctx.currentTime+min;return t0+Math.ceil((t-t0)/(S*ogni))*S*ogni}
   function nota(f,t,dur,tipo,vol,taglio,eco,att=.005){
     const o=ctx.createOscillator(),g=ctx.createGain(),l=ctx.createBiquadFilter();o.type=tipo;o.frequency.value=f;l.type='lowpass';l.frequency.setValueAtTime(taglio,t);l.frequency.exponentialRampToValueAtTime(Math.max(120,taglio*.35),t+dur);
     g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+att);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
@@ -70,7 +115,23 @@ const Musica=(()=>{
   function programma(){
     if(document.hidden||!ctx||ctx.state!=='running'){if(ctx)next=Math.max(next,ctx.currentTime+.08);return}
     if(next<ctx.currentTime)next=ctx.currentTime+.05;
-    while(next<ctx.currentTime+.14){suona(step,next);next+=SEDICI();step=(step+1)%GIRO}
+    // cambio di sala: il brano nuovo parte dall'inizio
+    if(nastro&&nastro.room!==room){ferma();step=0}
+    if(!nastro)prepara(room);
+    while(next<ctx.currentTime+.14){
+      if(!nastro&&step%16===0&&pronte[room]&&pronte[room].l){step=0;parte(next)}
+      if(nastro)ritmo(step,next);
+      else if(prese[room]&&(attesa+=SEDICI())<6){if(step%4===0){porta.frequency.setTargetAtTime(700,next,.05);colpoCassa(next,.6)}} // le tracce stanno arrivando: intanto la cassa
+      else suona(step,next);
+      next+=SEDICI();step=(step+1)%GIRO;
+    }
+  }
+  // a ogni sedicesimo si aggiornano porta e tracce
+  function ritmo(s,t){
+    if(s%4===0||drop)livelli(t);
+    if(s%4===0){const n=drop?5:Math.max(0,strati-spento);porta.Q.value=n?.5:1.1;porta.frequency.setTargetAtTime([950,5200,9500,18000,18000,18000][n]*(drop?1:[1,.55,.3,.2][spento]),t,n?.12:.3)}
+    // la rullata prima del botto
+    if(drop&&t<esplode-.01){const k=1-(esplode-t)/(SEDICI()*16);soffio(t,.09,.1+.3*Math.max(0,k),1500,'bandpass');if(s%2===0)soffio(t,.05,.15,6000)}
   }
   function suona(s,t){
     const G=GIRI[room],b=s>>4,q=s%16,B=b>7,ac=(B?G.b:G.a)[b%4],n=drop?5:Math.max(0,strati-spento),v=voci(ac),S16=SEDICI(),riga=[v[0]-12,...v,...v.map(x=>x+12)];
@@ -93,35 +154,51 @@ const Musica=(()=>{
   }
   // l'accordo del momento che scende di tono, come un vinile frenato con un dito
   function rallenta(t,dur,vol){
-    const G=GIRI[room],v=voci((step>>7?G.b:G.a)[(step>>4)%4]);
+    const v=voci(accordo(ctx.currentTime));
     [v[0]-12,...v].forEach((n,i)=>{const o=ctx.createOscillator(),g=ctx.createGain(),l=ctx.createBiquadFilter();o.type=i?'sawtooth':'square';o.frequency.setValueAtTime(hz(n),t);o.frequency.exponentialRampToValueAtTime(hz(n)*.22,t+dur);
       l.type='lowpass';l.frequency.setValueAtTime(3600,t);l.frequency.exponentialRampToValueAtTime(420,t+dur);g.gain.setValueAtTime(vol*(i?.5:.7),t);g.gain.setValueAtTime(vol*(i?.5:.7),t+dur*.6);g.gain.exponentialRampToValueAtTime(.0001,t+dur+.05);
       o.connect(l);l.connect(g);g.connect(out);o.start(t);o.stop(t+dur+.1)});
   }
   const pronto=()=>ctx&&ctx.state==='running';
   // distanza dal battere più vicino, in frazione di battito (0 = perfetto)
-  function battito(){if(!pronto())return null;const l=SEDICI()*4,lat=(ctx.outputLatency||ctx.baseLatency||0),t0=next-step%4*SEDICI();const x=((ctx.currentTime-lat-t0)/l)%1;return x<0?x+1:x}
+  function battito(){if(!pronto())return null;const l=SEDICI()*4,lat=(ctx.outputLatency||ctx.baseLatency||0),t0=nastro&&nastro.room===room?nastro.t0:next-step%4*SEDICI();const x=((ctx.currentTime-lat-t0)/l)%1;return x<0?x+1:x}
   const suoni={
     carta(c){const t=ctx.currentTime,G=GIRI[room],b=voci((step>>7?G.b:G.a)[(step>>4)%4]);(c==='red'?[0,1,2]:c==='blue'?[2,1]:[1,2,0]).forEach((k,i)=>nota(hz(b[k]+12),t+i*.055,.18,c==='blue'?'triangle':'square',c==='blue'?.2:.08,4500,true))},
     tempo(){const t=ctx.currentTime;soffio(t,.14,.4,1500,'bandpass');nota(1568,t,.16,'triangle',.18,8000,true)},
     shh(){const t=ctx.currentTime;soffio(t,.75,.5,4200,'bandpass');filtro.frequency.cancelScheduledValues(t);filtro.frequency.setValueAtTime(420,t+.05);filtro.frequency.exponentialRampToValueAtTime(18000,t+1.4)},
-    riaccende(){const t=ctx.currentTime,[b]=soffio(t,.45,.3,700,'bandpass');b.frequency.exponentialRampToValueAtTime(8000,t+.4);const G=GIRI[room],v=voci((step>>7?G.b:G.a)[(step>>4)%4]);[...v,...v.map(x=>x+12),v[0]+24].forEach((m,i)=>nota(hz(m),t+i*.055,.4,'square',.08,6500,true))},
+    riaccende(){const t=ctx.currentTime,[b]=soffio(t,.45,.3,700,'bandpass');b.frequency.exponentialRampToValueAtTime(8000,t+.4);const v=voci(accordo(ctx.currentTime));[...v,...v.map(x=>x+12),v[0]+24].forEach((m,i)=>nota(hz(m),t+i*.055,.4,'square',.08,6500,true))},
     scudo(){const t=ctx.currentTime;[72,79].forEach((m,i)=>nota(hz(m),t+i*.07,.3,'triangle',.2,6000,true))},
     colpo(i){const t=ctx.currentTime;cassa(t,.9);nota(hz(60+i*5),t,.2,'square',.1,3000)},
     apri(){const t=ctx.currentTime;[60,64,67,72,76,79,84].forEach((m,i)=>nota(hz(m),t+i*.05,.35,'square',.08,6000,true))},
-    evolvi(){const t=ctx.currentTime,[b,g]=soffio(t,1,.35,400,'bandpass');b.frequency.exponentialRampToValueAtTime(7000,t+.9);g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(.02,t);g.gain.linearRampToValueAtTime(.4,t+.85);g.gain.linearRampToValueAtTime(.0001,t+1);[60,67,72,76,84].forEach(m=>nota(hz(m),t+.95,1.1,'sawtooth',.07,6000,true))},
+    // il quadro diventa Disco: il soffio sale e il colpo d'orchestra cade sul battito
+    evolvi(){const t=ctx.currentTime,q=battere(.34),d=q-t,[b,g]=soffio(t,d+.05,.35,500,'bandpass');b.frequency.exponentialRampToValueAtTime(7000,q);g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(.02,t);g.gain.linearRampToValueAtTime(.32,q-.02);g.gain.linearRampToValueAtTime(.0001,q+.03);
+      if(!colpo(q,.5))voci(accordo(q)).forEach(m=>nota(hz(m),q,1,'sawtooth',.07,6000,true));[0,1,2,3].forEach(i=>nota(hz(voci(accordo(q))[i%3]+24+(i>2?12:0)),q+.09+i*SEDICI(),.16,'triangle',.07,9000,true))},
+    // la voce del quadro quando atterra: una nota dell'accordo, oppure un semitono fuori che scivola giu'
+    canta(bene){const t=ctx.currentTime,v=voci(accordo(t)),f=hz(v[Math.random()*3|0]+12);if(bene)return nota(f,t,.24,'triangle',.16,7000,true);
+      [1.06,1.5].forEach(q=>{const o=ctx.createOscillator(),g=ctx.createGain(),l=ctx.createBiquadFilter();o.type='sawtooth';o.frequency.setValueAtTime(f*q,t);o.frequency.exponentialRampToValueAtTime(f*q*.8,t+.3);l.type='lowpass';l.frequency.value=2600;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.075,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+.32);o.connect(l);l.connect(g);g.connect(filtro);o.start(t);o.stop(t+.34)})},
+    // smascherato: due strisciate di puntina
+    scarta(){const t=ctx.currentTime;[[0,900,3200],[.085,3000,700]].forEach(([d,a,z])=>{const[b]=soffio(t+d,.09,.55,a,'bandpass');b.Q.value=3;b.frequency.setValueAtTime(a,t+d);b.frequency.exponentialRampToValueAtTime(z,t+d+.08)});nota(hz(voci(accordo(t))[0]+12),t+.17,.14,'square',.06,4000,true)},
     drop(){const t=ctx.currentTime,[b]=soffio(t,.5,.4,600,'bandpass');b.frequency.exponentialRampToValueAtTime(9000,t+.4);cassa(t+.02,1);nota(55,t,.7,'sawtooth',.35,900)},
     // la noia: il disco rallenta, la musica si affloscia e poi riparte. Il tempo non si ferma mai: serve alla pedana
-    noia(){const t=ctx.currentTime;rallenta(t,.75,.16);filtro.frequency.cancelScheduledValues(t);filtro.frequency.setValueAtTime(6000,t);filtro.frequency.exponentialRampToValueAtTime(260,t+.7);filtro.frequency.setValueAtTime(260,t+.95);filtro.frequency.exponentialRampToValueAtTime(18000,t+1.9)},
-    perso(){const t=ctx.currentTime;zitto=t+3.2;rallenta(t+.05,1.5,.2);soffio(t+1.45,.05,.2,900,'bandpass')}
+    noia(){if(nastro){soffio(ctx.currentTime,.09,.25,1200,'bandpass');return frena(.95,true)}const t=ctx.currentTime;rallenta(t,.75,.16);filtro.frequency.cancelScheduledValues(t);filtro.frequency.setValueAtTime(6000,t);filtro.frequency.exponentialRampToValueAtTime(260,t+.7);filtro.frequency.setValueAtTime(260,t+.95);filtro.frequency.exponentialRampToValueAtTime(18000,t+1.9)},
+    perso(){if(nastro){frena(1.9,false);const t=ctx.currentTime;nastri.gain.setValueAtTime(0,t+3.2);nastri.gain.linearRampToValueAtTime(1,t+4.6);soffio(t+1.95,.05,.25,900,'bandpass');return}const t=ctx.currentTime;zitto=t+3.2;rallenta(t+.05,1.5,.2);soffio(t+1.45,.05,.2,900,'bandpass')}
   };
+  prepara(0); // la prima sala si scarica subito, le altre un giro prima
   return{BPM,avvia,battito,pronto,
     fx(n,x){if(pronto()&&on)suoni[n](x)},
     livello(n){strati=Math.max(0,Math.min(4,n))},su(){strati=Math.min(4,strati+1)},giu(n=1){strati=Math.max(0,strati-n)},
     spegni(n){spento=n},
-    drop(v){drop=v},get inDrop(){return drop},get strati(){return strati},get on(){return on},
-    volume(v){on=v;if(muto){v?muto.play().catch(()=>{}):muto.pause()}if(out)out.gain.setTargetAtTime(v?(sotto?.17:.55):0,ctx.currentTime,.03)},
-    piano(v){sotto=v;if(out&&on)out.gain.setTargetAtTime(v?.17:.55,ctx.currentTime,.08)}
+    // pista piena: la musica si assottiglia, rulla, e sulla prima battuta utile esplode
+    drop(v){
+      if(v===drop)return;drop=v;if(!ctx)return;const t=ctx.currentTime;
+      alto.frequency.cancelScheduledValues(t);alto.frequency.setValueAtTime(20,t);nastri.gain.cancelScheduledValues(t);nastri.gain.setValueAtTime(1,t);
+      if(!v||!nastro){esplode=0;return}
+      const q=esplode=battere(SEDICI()*6,16);alto.frequency.exponentialRampToValueAtTime(700,q-.03);alto.frequency.setValueAtTime(20,q);nastri.gain.linearRampToValueAtTime(.7,q-.02);nastri.gain.setValueAtTime(1,q);
+      if(on){const[b,g]=soffio(t,q-t+.05,.3,400,'bandpass');b.frequency.exponentialRampToValueAtTime(8000,q);g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(.01,t);g.gain.linearRampToValueAtTime(.3,q-.02);g.gain.linearRampToValueAtTime(.0001,q+.02);soffio(q,1.8,.28,5000);cassa(q,.8);colpo(q,.7)}
+    },
+    get esplode(){return esplode},prepara(i){prepara(i)},daCapo(){ferma();step=0},get nastro(){return nastro&&{room:nastro.room,v:nastro.voci.map(v=>v.v)}},get inDrop(){return drop},get strati(){return strati},get on(){return on},
+    volume(v){on=v;if(muto){v?muto.play().catch(()=>{}):muto.pause()}if(out)out.gain.setTargetAtTime(v?(sotto?VOL*.3:VOL):0,ctx.currentTime,.03)},
+    piano(v){sotto=v;if(out&&on)out.gain.setTargetAtTime(v?VOL*.3:VOL,ctx.currentTime,.08)}
   };
 })();
 

@@ -1,18 +1,19 @@
-/* ---- la musica: cinque brani disco originali, uno per sala ----
+/* ---- la musica: cinque brani originali, uno per sala, ognuno un anno di discoteca ----
+   1974 funk con il wah, 1977 archi e basso a ottave, 1979 sequencer, 1982 boogie con lo slap, 1984 hi-energy.
    Ogni brano sono 16 battute in sei tracce mp3 (s1-batteria, s1-basso, ...) che girano insieme, sempre al passo con le luci.
    Gli strati seguono la pista: con la pista vuota la musica arriva ovattata, come da dietro la porta del club; ogni quadro
    apre la porta e accende uno strumento; a pista piena rullata, colpo d'orchestra e il tema in primo piano.
    Se le tracce non sono ancora arrivate suona intanto il giro generato dal codice (funzione suona), sugli stessi accordi. */
 const Musica=(()=>{
   let ctx,out,filtro,porta,alto,nastri,pompa,rev,rumore,on=true,timer,step=0,next=0,strati=0,esplode=0,nastro=null,attesa=0,colpi={},drop=false,zitto=0,sotto=false,spento=0; // spento = quanta noia c'e' in sala: ogni grado toglie uno strumento e chiude un po' la porta
-  const VOL=.8,BPM=[114,118,122,126,132],SEDICI=()=>60/BPM[room]/4,GIRO=256;
+  const VOL=.8,BPM=[112,118,124,116,130],SEDICI=()=>60/BPM[room]/4,GIRO=256;
   // accordi: [fondamentale 0-11, 0 maggiore / 1 minore], uno per battuta; mot = gradini dell'accordo per il tema; ritmo = colpi del piano
   const GIRI=[
-    {a:[[4,1],[9,0],[4,1],[9,0]],b:[[0,0],[2,0],[11,1],[4,1]],ritmo:[0,3,6,10,13],mot:[4,0,0,3,0,0,4,0,5,0,4,0,3,0,2,0]},      // funk
-    {a:[[7,1],[0,0],[5,0],[10,0]],b:[[3,0],[5,0],[2,1],[2,0]],ritmo:[0,3,6,8,11,14],mot:[5,0,4,0,0,3,0,4,0,0,3,0,2,0,3,0]},    // Philadelphia, archi in primo piano
-    {a:[[2,1],[10,0],[5,0],[0,0]],b:[[7,1],[10,0],[0,0],[9,0]],ritmo:[2,3,6,10,11,14],mot:[3,0,3,4,0,3,0,5,0,4,0,3,0,0,2,0]},   // italodisco
-    {a:[[11,1],[7,0],[2,0],[9,0]],b:[[4,1],[6,1],[7,0],[9,0]],ritmo:[0,3,6,9,12,14],mot:[2,3,4,3,2,3,5,3,2,3,4,3,2,4,3,2]},     // house filtrata
-    {a:[[0,1],[8,0],[10,0],[7,1]],b:[[5,1],[8,0],[10,0],[7,0]],ritmo:[2,5,6,10,13,14],mot:[5,0,0,5,0,4,0,0,3,0,4,0,3,2,0,0]}];  // gran finale
+    {a:[[4,1],[9,0],[4,1],[9,0]],b:[[0,0],[2,0],[11,1],[4,1]],ritmo:[0,3,6,10,13],mot:[4,0,0,3,0,0,4,0,5,0,4,0,3,0,2,0]},      // 1974, funk
+    {a:[[7,1],[0,0],[5,0],[10,0]],b:[[3,0],[5,0],[2,1],[2,0]],ritmo:[0,3,6,8,11,14],mot:[5,0,4,0,0,3,0,4,0,0,3,0,2,0,3,0]},    // 1977, archi in primo piano
+    {a:[[2,1],[10,0],[5,0],[0,0]],b:[[7,1],[10,0],[0,0],[9,0]],ritmo:[2,3,6,10,11,14],mot:[3,0,3,4,0,3,0,5,0,4,0,3,0,0,2,0]},   // 1979, elettronica
+    {a:[[11,1],[7,0],[2,0],[9,0]],b:[[4,1],[6,1],[7,0],[9,0]],ritmo:[0,3,6,9,12,14],mot:[2,3,4,3,2,3,5,3,2,3,4,3,2,4,3,2]},     // 1982, boogie
+    {a:[[0,1],[8,0],[10,0],[7,1]],b:[[5,1],[8,0],[10,0],[7,0]],ritmo:[2,5,6,10,13,14],mot:[5,0,0,5,0,4,0,0,3,0,4,0,3,2,0,0]}];  // 1984, hi-energy
   // le tre note dell'accordo portate nella stessa zona della tastiera: cosi' le mani si muovono poco
   const voci=([r,m])=>[r,r+(m?3:4),r+7].map(n=>{n=n%12+60;return n>67?n-12:n}).sort((a,b)=>a-b);
   const basso=([r])=>r+36<41?r+48:r+36;

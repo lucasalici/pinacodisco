@@ -22,7 +22,7 @@ Ogni sala aggiunge un indizio:
 
 Hai pochi battiti per decidere: il tempo è la cornice che si consuma. Se sbagli arriva la noia. La sala perde colore, la musica perde uno strumento e il guardasala guarda l'orologio. Alla terza noia la sala chiude. Se riempi la pista la sala balla e la festa della serata raddoppia.
 
-Ogni quadro che fai ballare entra nell'album delle 25 carte Disco. C'è anche una sfida alla volta da vincere. Album, record e sfide restano nel telefono di chi gioca.
+Ogni quadro che fai ballare entra nell'album delle 25 carte Disco. C'è anche una sfida alla volta da vincere. Album, record e sfide restano nel telefono di chi gioca. Alla fine puoi condividere il risultato con un'immagine.
 
 ## Lo sapevi che?
 
@@ -34,7 +34,7 @@ Sono 25, dalla Gioconda all'Urlo, con due versioni: l'originale e quella Disco. 
 
 ## Com'è fatto
 
-È un gioco web in pixel art, pensato per lo smartphone in verticale. Ci sono manifest e icone per metterlo nella schermata iniziale del telefono. HTML, CSS e JavaScript, senza librerie e senza niente da compilare. La musica sono cinque brani originali, uno per sala, divisi in sei tracce che si accendono man mano che la pista si riempie. Gli effetti sono generati dal codice con la Web Audio API.
+È un gioco web in pixel art, pensato per lo smartphone in verticale. Ci sono manifest e icone per metterlo nella schermata iniziale del telefono. HTML, CSS e JavaScript, senza librerie e senza niente da compilare. La musica è fatta di cinque brani originali. Ogni sala suona come un anno di discoteca: 1974, 1977, 1979, 1982 e 1984. Ogni brano è diviso in sei tracce, che si accendono man mano che la pista si riempie. Gli effetti sono generati dal codice con la Web Audio API.
 
 Per provarlo senza connessione basta scaricare la cartella e aprire `index.html`. In questo caso il browser può non caricare le tracce: allora suona una versione più semplice, generata dal codice.
 
@@ -42,6 +42,7 @@ Per provarlo senza connessione basta scaricare la cartella e aprire `index.html`
 - `sala.js`: le pareti, il guardasala e la trasformazione dei quadri
 - `ui.js`: i testi, i tasti, la pista luminosa, gli indizi e le schermate
 - `album.js`: l'album delle carte e le sfide
+- `condividi.js`: l'immagine con il risultato, da mandare a chi vuoi
 - `storie.js`: le storie di "Lo sapevi che?"
 - `musica.js`: la musica e gli effetti
 - da `s1-` a `s5-`, `colpo-*.mp3`: le tracce dei brani

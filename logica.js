@@ -41,15 +41,16 @@ const Q={
  ippo:{n:'L’ippopotamo William'}};
 const TUTTI=Object.keys(Q),INIZIO=TUTTI; // sala.js carica le immagini di tutti i quadri
 // posti = quadri che servono in pista; scorta = quanti con voglia in piu'; seri = quanti senza voglia.
+// anno = in che anno si balla: e' la musica della sala
 // tempo = battiti per decidere: se scadono e' noia.
 // moto: amp = quanto si muove chi ha voglia; raro = fa un salto ogni tanti battiti (quota = quanti di loro)
 // trucchi = quanti guastafeste di ogni tipo (la somma fa seri); nuovo = l'indizio che arriva con la sala
 const SALE=[
- {nome:'Il Signor Silenzio',posti:3,scorta:3,seri:3,tempo:8,moto:{amp:.8,raro:1,quota:0},trucchi:{fermo:2,tempo:1},indizio:'Atterra con le luci? Balla'},
- {nome:'La Signora Non-Toccare',posti:4,scorta:3,seri:4,tempo:8,moto:{amp:.6,raro:1,quota:0},trucchi:{fermo:1,tempo:1,nota:2},nuovo:'nota',indizio:'Chi finge stona: note grigie'},
- {nome:'Il Cordone Rosso',posti:5,scorta:2,seri:5,tempo:7,moto:{amp:.6,raro:1,quota:0},trucchi:{tempo:1,nota:1,occhi:3},nuovo:'occhi',indizio:'Chi finge sbircia il guardasala'},
- {nome:'Niente Flash',posti:6,scorta:2,seri:5,tempo:8,moto:{amp:.75,raro:2,quota:.3},trucchi:{nota:1,occhi:1,ombra:3},nuovo:'ombra',indizio:'Chi finge ha l’ombra ferma'},
- {nome:'Il Direttore',posti:7,scorta:1,seri:6,tempo:8,moto:{amp:.55,raro:2,quota:.3},trucchi:{tempo:1,nota:1,occhi:1,ombra:1,nome:2},nuovo:'nome',indizio:'Chi finge ha il nome sbagliato'}];
+ {nome:'Il Signor Silenzio',anno:1974,posti:3,scorta:3,seri:3,tempo:8,moto:{amp:.8,raro:1,quota:0},trucchi:{fermo:2,tempo:1},indizio:'Atterra con le luci? Balla'},
+ {nome:'La Signora Non-Toccare',anno:1977,posti:4,scorta:3,seri:4,tempo:8,moto:{amp:.6,raro:1,quota:0},trucchi:{fermo:1,tempo:1,nota:2},nuovo:'nota',indizio:'Chi finge stona: note grigie'},
+ {nome:'Il Cordone Rosso',anno:1979,posti:5,scorta:2,seri:5,tempo:7,moto:{amp:.6,raro:1,quota:0},trucchi:{tempo:1,nota:1,occhi:3},nuovo:'occhi',indizio:'Chi finge sbircia il guardasala'},
+ {nome:'Niente Flash',anno:1982,posti:6,scorta:2,seri:5,tempo:8,moto:{amp:.75,raro:2,quota:.3},trucchi:{nota:1,occhi:1,ombra:3},nuovo:'ombra',indizio:'Chi finge ha l’ombra ferma'},
+ {nome:'Il Direttore',anno:1984,posti:7,scorta:1,seri:6,tempo:8,moto:{amp:.55,raro:2,quota:.3},trucchi:{tempo:1,nota:1,occhi:1,ombra:1,nome:2},nuovo:'nome',indizio:'Chi finge ha il nome sbagliato'}];
 // i cartellini falsi si scelgono fra i quadri che si raccontano da soli: si vede subito che non c'entrano
 const PARLANTI=['girasoli','cigno','onda','orecchino','ippo','lattaia','notte','bacio','ermellino','pioggia','danza','ninfee'];
 // i fogli g1-g5.png hanno le stesse sette pose per tutti i guardasala; passo = quanto si sposta lo sfondo da una posa all'altra

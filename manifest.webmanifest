@@ -1,7 +1,7 @@
 {
  "name": "Pinacodisco",
  "short_name": "Pinacodisco",
- "description": "Un gioco di ritmo per telefono: chi va a tempo balla, chi va fuori tempo resta al museo. Venticinque quadri famosi, cinque sale e un guardasala che si annoia.",
+ "description": "Un gioco di ritmo per telefono: chi va a tempo balla, chi finge si smaschera. Venticinque quadri famosi, cinque sale e un guardasala che si annoia.",
  "lang": "it",
  "start_url": "./",
  "scope": "./",

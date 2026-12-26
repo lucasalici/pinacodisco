@@ -338,7 +338,7 @@ function avanti(r){
   const p=room+1,m=Sala.MURI[p];
   velo(parete(Array(SALE[p].posti).fill(m[1]),420,p)+
     '<div class="testa"><div class="insegna grande"><b>'+(r?'+'+r.f:'0')+'</b><span>festa</span></div><p>'+(r?(r.piena?'La sala '+(room+1)+' balla!':'Sala '+(room+1)+', pista a metà'):'Sala '+(room+1)+' chiusa')+'<br>'+S.festa+' in tutto'+vinta()+'</p></div>'+
-    '<div class="chi"><b class="numero">'+(p+1)+'</b>'+ritratto(p)+'<div class="cartello"><h1>'+SALE[p].nome+'</h1><p>'+SALE[p].posti+' posti in pista</p></div></div>'+
+    '<div class="chi"><b class="numero">'+(p+1)+'</b>'+ritratto(p)+'<div class="cartello"><h1>'+SALE[p].nome+'</h1><p>'+SALE[p].posti+' posti in pista<br>Come nel '+SALE[p].anno+'</p></div></div>'+
     '<div class="piede">'+dimostra(p)+'<p><b>Nuovo indizio</b><br>'+SALE[p].indizio+'</p><button class="tasto" id="via">Entra</button></div>','prossima').style.background=m[0];
   $('via').onclick=()=>entraSala(p);
 }
@@ -348,10 +348,10 @@ function finale(){
   if(S.scarto==null){S.scarto=record-S.festa;if(S.scarto<0){record=S.festa;scrivi(record)}} // tornando dall'album non si rifa' il conto
   velo(parete(FESTA.map((c,i)=>S.pieni[i]?c:'#43203e'),540)+
     '<h1 class="strisce">'+(n===SALE.length?'Tutto il museo balla!':n===1?'Una sala balla':n?n+' sale ballano':'Il museo resta in silenzio')+'</h1>'+
-    '<div class="testa"><div class="insegna enorme"><b>'+S.festa+'</b><span>festa</span></div><p>'+(S.scarto<0?'<i>Nuovo record!</i>':S.scarto?'Ti mancavano '+S.scarto+' al record':'Pari al record!')+vinta()+'</p></div>'+
+    '<div class="testa"><div class="insegna enorme"><b>'+S.festa+'</b><span>festa</span></div><p>'+(S.scarto<0?'<i>Nuovo record!</i>':S.scarto?'Ti mancavano '+S.scarto+' al record':'Pari al record!')+vinta()+'</p><button class="manda" id="manda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7 7.5 12 2.5l5 5M5 12v9h14v-9"/></svg><span>Condividi</span></button></div>'+
     '<div class="coro">'+SALE.map((R,i)=>'<div>'+ritratto(i,S.pieni[i]?POSE.ballo[i&1]:POSE.fermo,S.pieni[i]?'balla':'')+'<span class="'+(S.pieni[i]?'si':'')+'">'+(S.sale[i]==null?'chiusa':'+'+S.sale[i])+'</span></div>').join('')+'</div>'+
     '<div class="piede"><p><b>Prossima sfida</b><br>'+Sfide.ora.t+'</p><div class="coppia">'+tastoAlbum()+'<button class="tasto" id="via">Rigioca</button></div></div>','fine');
-  $('vAlbum').onclick=()=>album(finale);
+  $('vAlbum').onclick=()=>album(finale);$('manda').onclick=()=>condividi($('manda').lastChild);preparaCartolina();
   balla('.balla');$('via').onclick=partita;
 }
 function partita(){gia.clear();room=0;S=nuovo();prima=0;giocate=0;entraSala(0)}

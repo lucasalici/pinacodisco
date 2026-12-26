@@ -256,6 +256,9 @@ header svg{display:block;width:22px;height:22px}
 #scena .posto.l2,.casella.l2{background:linear-gradient(135deg,#ffd23f,#fff2a8 35%,#d9930f 60%,#ffd23f)}
 #scena .posto.l3,.casella.l3{background:conic-gradient(#5ce1e6,#fff0d2,#ff7aa8,#ffd23f,#5ce1e6,#fff0d2,#ff7aa8,#ffd23f,#5ce1e6)}
 .novita{position:absolute;right:10px;top:10px;padding:7px 13px 9px;border-radius:14px;background:#ffd23f;color:var(--scuro);font:400 17px/20px Caprasimo,Georgia,serif;text-align:center;box-shadow:0 0 0 3px var(--scuro);transform:rotate(6deg);animation:bollo .4s .5s cubic-bezier(.2,1.7,.4,1) both}
+.manda{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:4px 18px 6px 14px;border-radius:99px;background:#ffd23f;color:var(--scuro);font:400 19px/24px Caprasimo,Georgia,serif}
+.manda svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:3.2;stroke-linejoin:round;stroke-linecap:round}
+.manda:active{transform:translateY(2px)}.manda:focus-visible{outline:3px solid #fff;outline-offset:3px}
 /* l'album */
 .album{background:#16877c}
 .album .testa{padding-top:16px;justify-content:space-between}

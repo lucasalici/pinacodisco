@@ -24,7 +24,7 @@ Sono 18, dalla Gioconda all'Urlo, ognuno con un effetto diverso e due versioni: 
 
 ## Com'è fatto
 
-È un gioco web in pixel art, pensato per lo smartphone in verticale. HTML, CSS e JavaScript, senza librerie e senza niente da compilare. Il suono è generato dal codice con la Web Audio API.
+È un gioco web in pixel art, pensato per lo smartphone in verticale. Ci sono manifest e icone per metterlo nella schermata iniziale del telefono. HTML, CSS e JavaScript, senza librerie e senza niente da compilare. Il suono è generato dal codice con la Web Audio API.
 
 Per provarlo senza connessione basta scaricare la cartella e aprire `index.html`.
 

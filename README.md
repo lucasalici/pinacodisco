@@ -10,7 +10,7 @@ C'è una pinacoteca ribelle che vuole diventare una discoteca e far festa. Servo
 
 ## Come si gioca
 
-Apri la porta ed entra un quadro, a caso fra quelli del tuo mazzo. Dal terzo parte la musica: la sala si spegne, scendono le palle a specchi e i quadri passano nella loro versione Disco.
+Apri la porta e i quadri del tuo mazzo entrano uno dopo l'altro, in ordine casuale. La fila si ferma da sola quando rischi qualcosa, e il tasto ti dice quanto. Dal terzo quadro parte la musica: la sala si spegne, scendono le palle a specchi e i quadri passano nella loro versione Disco.
 
 Puoi continuare o fermarti e incassare. Alcuni quadri fanno baccano: al terzo il guardasala chiude la sala e la serata è persa.
 

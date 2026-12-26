@@ -81,3 +81,34 @@ const copie=k=>S.mazzo.filter(x=>x===k).length;
 function compra(k){const q=Q[k];if(S.speso||S.festa<q.costo||copie(k)>=COPIE)return;S.speso=true;S.festa-=q.costo;S.comprati[k]=(S.comprati[k]||0)+1;S.mazzo.push(k)}
 function allarga(){const c=costoPosto();if(S.speso||S.big<c||S.posti>=MAXPOSTI)return;S.speso=true;S.big-=c;S.posti++}
 function chiudiSerata(){const r=resa();S.festa+=r.f;S.big+=r.b;S.panchina=null;const b=SALE[room].strada.banca;if(b&&S.festa>=b)vinci(2);return r}
+/* ---- il rischio del prossimo ingresso ----
+   Qui le regole non cambiano: si guarda soltanto che cosa puo' succedere se si apre la porta adesso. */
+// probabilita' che la sala chiuda: n quadri alla porta, p sono Il bacio, g fanno baccano; l posti liberi, u baccano in pista.
+// Il bacio porta un secondo quadro: chiude se il posto non c'e', oppure se chi arriva con lui chiude.
+const chiude=(n,p,g,l,u)=>n<1?0:((u>=2?g:0)+(p&&n>1?p*(l<2?1:chiude(n-1,p-1,g,l-1,u)):0))/n;
+const chiudeDa=(fila,l,u)=>chiude(fila.length,fila.filter(k=>Q[k].porta).length,fila.filter(k=>Q[k].g).length,l,u);
+// chi puo' essere alla porta. Nella sala cieca si ragiona su tutto il mazzo, mai su chi resta: cosi' neppure la fila che si ferma
+// lo rivela. Fa eccezione Il bacio, che se e' gia' in pista lo vedono tutti.
+function allaPorta(){if(!SALE[room].cieco)return S.coda;let b=S.pista.filter(c=>Q[c.k].porta).length;return S.mazzo.filter(k=>!Q[k].porta||b--<=0)}
+// puo = il prossimo ingresso puo' chiudere la sala; p = con che probabilita', oppure null dove la regola della sala lo nasconde
+function rischio(){
+  const n=S.coda.length,l=S.posti-S.pista.length,u=guai(),cieco=SALE[room].cieco;
+  if(S.fine||l<1||!n)return{puo:false,p:0};
+  if(S.occhio){
+    const q=Q[S.coda[n-1]],resto=S.coda.slice(0,-1),p=q.g?+(u>=2):q.porta&&n>1?(l<2?1:chiudeDa(resto,l-1,u)):0;
+    return{puo:p>0,p:cieco&&p>0&&p<1?null:p};
+  }
+  const p=chiudeDa(allaPorta(),l,u);return{puo:p>0,p:cieco&&p>0?null:p};
+}
+// il prossimo ingresso puo' far scendere la festa che si incasserebbe ora? (serata tranquilla, Il viandante)
+function puoCalare(){
+  if(S.fine||!S.pista.length||S.pista.length>=S.posti||!S.coda.length)return false;
+  const ora=resa().f,prova=fila=>[...new Set(fila)].some(k=>{
+    S.pista.push({k,usato:false});
+    const resto=fila.slice();resto.splice(resto.indexOf(k),1);
+    const r=Q[k].porta&&resto.length?S.pista.length<S.posti&&prova(resto):resa().f<ora;
+    S.pista.pop();return r});
+  return prova(S.occhio?S.coda.slice(-1):allaPorta());
+}
+// un tocco fa entrare i quadri uno dopo l'altro; la fila si ferma quando c'e' qualcosa da decidere
+const siFerma=()=>!!S.fine||S.occhio||!!S.scelta||S.pista.length>=S.posti||!S.coda.length||rischio().puo||bancaVicina()||puoCalare();

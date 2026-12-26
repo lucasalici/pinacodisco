@@ -57,7 +57,7 @@ const Sala=(()=>{
   }
 
   /* ---- i quadri ---- */
-  let viste=new Map(),uscenti=[],piastre=[],acceso=false,lume=0,festaDa=0,buio=null,palla=0,lampo=null,bagliore=0,reaz=null,chiusa=false;
+  let viste=new Map(),uscenti=[],piastre=[],acceso=false,lume=0,festaDa=0,buio=null,palla=0,lampo=null,bagliore=0,reaz=null,attesa=false,ombra=0,allarme=false;
   const ora=()=>performance.now();
   function crea(c){
     const e=document.createElement('button'),k=document.createElement('canvas'),t=document.createElement('div');
@@ -68,7 +68,7 @@ const Sala=(()=>{
   const recita=(v,passi)=>{v.vel=1;v.copione=passi};
   const alPosto=v=>()=>geo.posti[S.pista.indexOf(v.c)]||v.r;
   function mostra(balla,vesti){
-    disponi();
+    disponi();allarme=rischio().puo;
     const t=ora(),nuove=[];
     for(const c of S.pista)if(!viste.has(c)){const v=crea(c);viste.set(c,v);nuove.push(v)}
     for(const[c,v]of viste)if(!S.pista.includes(c)){viste.delete(c);uscenti.push(v);v.e.disabled=true;recita(v,[{d:300,r:porta,poi:()=>{v.e.remove();uscenti=uscenti.filter(u=>u!==v)}}])}
@@ -103,7 +103,9 @@ const Sala=(()=>{
   }
   const incassa=()=>typeof incasso!=='undefined'&&incasso;
   function posaPiastre(){piastre.forEach((d,i)=>{const p=geo.posti[i],h=Math.round(p.w*.26);d.className='piastra'+(i<S.pista.length?' presa':'');d.style.cssText='width:'+(p.w+12)+'px;height:'+h+'px;transform:translate('+(p.x-6)+'px,'+(p.y+alt(p.w)-h+8)+'px);z-index:'+(p.z-1)})}
-  function azzera(){viste.clear();uscenti=[];piastre=[];P.innerHTML='';acceso=false;lume=0;palla=0;festaDa=0;buio=lampo=reaz=null;bagliore=0}
+  function azzera(){viste.clear();uscenti=[];piastre=[];P.innerHTML='';acceso=false;lume=0;palla=0;festaDa=0;buio=lampo=reaz=null;bagliore=ombra=0;attesa=false}
+  // prima di un ingresso rischioso: la sala si abbassa, la porta trema di luce e il guardasala sta in guardia
+  function suspense(si){attesa=si;muovi()}
 
   // le tessere: il quadro gira a pezzetti, come una palla a specchi, dall'alto in basso
   const TURNO=Array.from({length:300},(_,i)=>{const x=i%15,y=i/15|0;return(y/19*.62+Math.abs(x-7)/7*.14+((i*7919)%101)/101*.24)*.62}),DURA=.38;
@@ -173,7 +175,7 @@ const Sala=(()=>{
     }
     const l=tinta(t);if(l){g.globalAlpha=l*.34;g.fillStyle=lampo.col;g.fillRect(0,0,256,260);g.globalAlpha=1}
   }
-  const nero=t=>!buio||t<buio.da?0:t<buio.su?Math.min(.62,(t-buio.da)/260*.62):Math.max(0,.62*(1-(t-buio.su)/520));
+  const nero=t=>Math.max(ombra*.5,!buio||t<buio.da?0:t<buio.su?Math.min(.62,(t-buio.da)/260*.62):Math.max(0,.62*(1-(t-buio.su)/520)));
   const tinta=t=>!lampo||calmo.matches||t<lampo.da?0:Math.max(0,1-(t-lampo.da)/420);
 
   /* ---- il guardasala ---- */
@@ -185,7 +187,7 @@ const Sala=(()=>{
     const da=reaz?t-reaz.da:1e9,viva=da<950&&!S.fine;
     chi.forEach((r,i)=>{
       const F=STANZE[r].g,p=SALE[r].pose,x=tele[i].getContext('2d'),R=REAZIONI[r];
-      const col=v?p.ballo[(conta+i)&1]:S.fine==='chiusa'?p.chiude:viva&&da<800?R[reaz.tipo][reaz.tipo==='baccano'?due%R.baccano.length:0]:guai()===2?p.avviso:S.pista.length?p.fermo:p.via;
+      const col=v?p.ballo[(conta+i)&1]:S.fine==='chiusa'?p.chiude:viva&&da<800?R[reaz.tipo][reaz.tipo==='baccano'?due%R.baccano.length:0]:attesa||allarme?p.avviso:S.pista.length?p.fermo:p.via;
       x.clearRect(0,0,80,96);x.imageSmoothingEnabled=false;
       [1,Math.min(1,lume),Math.max(0,lume-1)].forEach((a,j)=>{if(a&&pronta(F)){x.globalAlpha=a;x.drawImage(F,col*80,j*96,80,96,0,0,80,96)}});
       x.globalCompositeOperation='source-atop';const b=nero(t),l=tinta(t);
@@ -215,7 +217,8 @@ const Sala=(()=>{
     const accesa=acceso&&t>=festaDa,meta=S.fine==='chiusa'?0:accesa?2:[0,.55,1][Math.min(2,S.pista.length)];
     lume+=lim(meta-lume,-dt/420,dt/(accesa?560:420));
     const giu=acceso&&t>=festaDa-420?1:0;palla+=lim(giu-palla,-dt/300,dt/480);if(calmo.matches)palla=giu;
-    bagliore=Math.max(0,bagliore-dt/760);
+    ombra+=lim((attesa?1:0)-ombra,-dt/180,dt/260);
+    bagliore=attesa?(calmo.matches?.4:Math.max(.18,ombra*(.42+.3*Math.sin(t/46)*Math.sin(t/131)))):Math.max(0,bagliore-dt/760);
     let fermi=true;
     const forza=S.fine==='vinta'?1.5:1;
     [...viste.values(),...uscenti].forEach(v=>{
@@ -229,10 +232,10 @@ const Sala=(()=>{
     });
     P.classList.toggle('accesa',accesa);P.classList.toggle('levare',!!(conta&1));
     stanza(t);guardie(t);
-    if(!fermi||acceso||S.fine==='vinta'||Math.abs(meta-lume)>.001||palla>0||bagliore>0||tinta(t)||(reaz&&t-reaz.da<1000))raf=requestAnimationFrame(fotogramma);
+    if(!fermi||acceso||S.fine==='vinta'||Math.abs(meta-lume)>.001||palla>0||bagliore>0||attesa||ombra>0||tinta(t)||(reaz&&t-reaz.da<1000))raf=requestAnimationFrame(fotogramma);
   }
   new ResizeObserver(()=>{if(typeof S!=='undefined'&&S){disponi();if(piastre.length===geo.posti.length)posaPiastre();muovi()}}).observe(sc);
   // a chi manca ancora la versione Disco (per l'ultimo ballo)
   const daAccendere=()=>S.pista.some(c=>{const v=viste.get(c);return!v||v.p<1});
-  return{mostra,azzera,muovi,daAccendere,get viste(){return[...viste.values()].map(v=>({k:v.c.k,p:v.p,w:v.r.w-2*BORDO,x:v.r.x,y:v.r.y,davanti:v.davanti,fermo:!v.copione.length}))},get geo(){return geo},get luce(){return{lume,palla}}};
+  return{mostra,azzera,muovi,suspense,daAccendere,get viste(){return[...viste.values()].map(v=>({k:v.c.k,p:v.p,w:v.r.w-2*BORDO,x:v.r.x,y:v.r.y,davanti:v.davanti,fermo:!v.copione.length}))},get geo(){return geo},get luce(){return{lume,palla}}};
 })();

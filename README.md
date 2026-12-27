@@ -12,9 +12,11 @@ C'è una pinacoteca ribelle che vuole diventare una discoteca e far festa. Servo
 
 Nove sale su tre piani e poi il Direttore, tutto con un dito.
 
-1. **Un, due, tre, Disco!** (sale 1-1, 1-2, 1-3). Tieni premuto per far ballare i quadri e molla quando il guardasala si gira. Poi guarda due volte di fila, poi fa anche finta.
-2. **Trenino** (2-1, 2-2, 2-3). Unisci col dito tre o più quadri uguali. Poi la Gioconda è la festeggiata, poi i quadri diversi diventano sei.
-3. **Sei in lista?** (3-1, 3-2, 3-3). A destra entra solo chi è invitato. Poi la lista ha solo i titoli, poi è coperta.
+1. **Trenino** (1-1, 1-2, 1-3). Unisci col dito tre o più quadri uguali. Prima riempi la festa, poi accendi tutta la pista, poi fai scendere fino in fondo tre ospiti d’onore.
+2. **Un, due, tre, Disco!** (2-1, 2-2, 2-3). Tieni premuto per far ballare i quadri e molla quando il guardasala si gira. Poi guarda un lato alla volta, poi la festa conta solo se molli in tempo.
+3. **Sei in lista?** (3-1, 3-2, 3-3). Prima decidi chi entra, poi riconosci un quadro da un particolare, poi ritrovi le coppie di giorno e di notte.
+
+Ogni sala pesca fra i quadri che hai incontrato meno.
 
 **Il Direttore** mette in fila le tre prove, più difficili e senza pause. Se perdi, ricominci dalla prima sala del piano. Se arrivi in fondo, la pinacoteca diventa una discoteca.
 

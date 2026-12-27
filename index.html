@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pinacodisco</title>
+<meta name="claude:search" content="Pinacodisco è un gioco web per telefono, da fare con un dito. Si fanno ballare quadri famosi in tre piani di giochi piccoli e una prova finale con il Direttore. Grafica a fasce anni Settanta con quadri e guardasala in pixel.">
 <meta name="description" content="Nove sale e il Direttore, tutto con un dito. Venticinque quadri famosi da far ballare, da collezionare in un album, e una pinacoteca che diventa discoteca.">
 <meta name="theme-color" content="#2a0f26">
 <link rel="icon" href="favicon.png" type="image/png" sizes="48x48">
@@ -102,6 +103,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .sfida b{color:var(--oro)}
 .coppia.pila{flex-direction:column;gap:16px}
 .coppia.pila .tasto{flex:none}
+.coppia.pila .mini{align-self:center;flex:none;padding:0 26px}
 #avviso{position:absolute;left:12px;right:12px;bottom:172px;z-index:45;padding:9px 14px 11px;border-radius:18px;background:var(--oro);color:var(--scuro);box-shadow:0 0 0 4px var(--scuro);font:600 15px/19px var(--testo);text-align:center;pointer-events:none}
 #avviso b{display:block;font:400 21px/25px var(--titoli)}
 #album{background:var(--verde);color:var(--crema)}
@@ -114,7 +116,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .casella.l2{padding:5px;background:linear-gradient(135deg,#ffd23f,#fff2a8 35%,#d9930f 60%,#ffd23f)}
 .casella.l3{padding:5px;background:conic-gradient(#5ce1e6,#fff0d2,#ff7aa8,#ffd23f,#5ce1e6,#fff0d2,#ff7aa8,#ffd23f,#5ce1e6)}
 div.casella{background:#0f6059;box-shadow:inset 0 0 0 2px #2a9d90}
-.casella i{display:block;width:100%;height:100%;background:url(sagome.webp?v=5) 0 0/500% 500%;opacity:.28}
+.casella i{display:block;width:100%;height:100%;background:url(sagome.webp?v=6) 0 0/500% 500%;opacity:.28}
 #album .nota{font:600 14px/18px var(--testo);text-align:center;padding:0 16px 14px}
 @media (max-height:620px){#menu{gap:7px;padding-top:14px}#menu .strisce{font-size:40px}#menu .sotto{font-size:16px;line-height:20px;margin-top:4px}.scelte{gap:12px;margin-top:2px}.scelta{padding-top:8px;padding-bottom:11px}.scelta img{width:42px;height:56px}#menu .tasto{min-height:50px}}
 .piani{list-style:none;display:flex;flex-direction:column;gap:11px;margin:4px 3px 0;padding:0}
@@ -125,7 +127,12 @@ div.casella{background:#0f6059;box-shadow:inset 0 0 0 2px #2a9d90}
 .piani li[data-sali]:active{transform:translateY(3px)}
 .piani li b{font:400 18px/21px var(--titoli);color:var(--oro)}
 .piani .sale{grid-column:1;display:flex;gap:7px}
-.piani .sale span{flex:1;border-radius:99px;font:400 15px/22px var(--titoli);text-align:center;box-shadow:inset 0 0 0 2px #fff0d280}
+.piani .sale>span{flex:1;display:flex;align-items:center;justify-content:center;gap:4px;border-radius:99px;font:400 15px/22px var(--titoli);text-align:center;box-shadow:inset 0 0 0 2px #fff0d280}
+.piani .dischi{display:flex;gap:2px}
+.dischi i{width:9px;height:9px;border-radius:50%;box-shadow:inset 0 0 0 1.5px currentColor;opacity:.4}
+.dischi i.si{opacity:1;background:radial-gradient(circle,var(--rosa) 0 30%,var(--scuro) 34%);box-shadow:none}
+.dischi.grandi{display:flex;justify-content:center;gap:12px}
+.dischi.grandi i{width:36px;height:36px}.dischi.grandi i.si{background:radial-gradient(circle,var(--scuro) 0 7%,var(--rosa) 9% 34%,var(--scuro) 36% 60%,#6b3563 62% 70%,var(--scuro) 72%);box-shadow:0 0 0 3px var(--crema)}
 .piani .sale .ora{background:var(--rosa);color:var(--scuro);box-shadow:none}
 .piani .sale .fatto{background:var(--oro);color:var(--scuro);box-shadow:none}
 .piani img{grid-column:2;grid-row:1/3;width:42px;height:56px;border:3px solid var(--crema);display:block}
@@ -133,16 +140,37 @@ div.casella{background:#0f6059;box-shadow:inset 0 0 0 2px #2a9d90}
 .piani .boss small{font:600 13px/16px var(--testo)}
 .piani .boss.fatto{background:var(--rosa);color:var(--scuro)}.piani .boss.fatto b{color:var(--scuro)}
 .intro .coppia .mini{align-self:center;flex:none;padding:0 26px}
+/* ---- il gesto sul cartello ---- */
+.gesto{position:relative;flex:none;align-self:center;width:240px;height:146px;border-radius:18px;background:#5a2a55;box-shadow:0 0 0 3px var(--crema);overflow:hidden;text-align:left}
+.gesto>div{position:absolute}
+.g-carta{border:3px solid var(--scuro);background:var(--scuro)}
+.g-carta img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.g-carta .n{opacity:0}
+.g-coperta{display:flex;align-items:center;justify-content:center;font:400 24px/1 var(--titoli);color:var(--crema)}
+.g-oro{border-color:var(--oro);box-shadow:0 0 0 3px var(--oro)}
+.g-casella{border-radius:8px}
+.g-guardia{width:70px;height:90px;background-size:700% 100%;image-rendering:pixelated}
+.g-dito{width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;background:#fff0d2e6;box-shadow:0 0 0 3px var(--scuro);z-index:3}
+.g-riga{border-left:3px dashed var(--crema)}
+.g-segno{font:400 22px/26px var(--titoli);white-space:nowrap;color:var(--oro);z-index:2}
+.g-fumo{min-width:36px;height:30px;padding:0 6px;border-radius:15px;background:var(--crema);color:var(--scuro);text-align:center}
+.g-occhi svg{width:40px;height:24px;display:block;margin-top:3px}
+.g-nota{font:600 14px/18px var(--testo);color:var(--crema)}
+.g-si{color:#8df5cb}.g-no{color:#ffc0ca}
+.g-lente{width:76px;height:76px;border-radius:50%;border:4px solid var(--crema);background-size:340%}
+.g-lista{left:0;width:64px;height:44px;border-radius:8px;background:var(--crema);display:flex;justify-content:center;padding:4px}
+.g-lista img{height:36px;width:27px}
 .esito.intro{justify-content:center;background:#2a0f26ee}
 #p3 .voce.nome{display:flex;align-items:center;justify-content:center;width:auto;height:auto;aspect-ratio:auto;padding:4px 10px 6px;border-radius:12px;background:var(--crema);color:var(--scuro);font:600 14px/17px var(--testo);text-align:center}
 #p3 .voce.nome.dentro{background:var(--oro)}
 #p3 .lista.titoli{flex-wrap:wrap}
-@media (max-height:730px){#menu{gap:7px;padding-top:12px}#menu .strisce{font-size:42px}#menu .sotto{font-size:15px;line-height:19px;margin:4px 0 0}.piani{gap:11px;margin-top:2px}.piani li{padding:4px 9px 6px 11px;gap:3px 10px}.piani img{width:34px;height:45px}.piani .sale span{line-height:20px}#menu .tasto{min-height:50px}.mini{min-height:40px}#menu .piede{padding-top:2px}}
-@media (max-height:620px){#menu .sotto{display:none}.piani{gap:10px}.piani li{padding:4px 9px 6px 11px}.piani img{width:34px;height:45px}.piani .sale span{line-height:20px}}
+@media (max-height:730px){#menu{gap:7px;padding-top:12px}#menu .strisce{font-size:42px}#menu .sotto{font-size:15px;line-height:19px;margin:4px 0 0}.piani{gap:11px;margin-top:2px}.piani li{padding:4px 9px 6px 11px;gap:3px 10px}.piani img{width:34px;height:45px}.piani .sale>span{line-height:20px}#menu .tasto{min-height:50px}.mini{min-height:40px}#menu .piede{padding-top:2px}}
+@media (max-height:620px){#menu .sotto span{display:none}#menu .sotto{margin:0}#menu .sotto b{font-size:15px;line-height:18px}#cartaHome{width:48px;height:64px;top:12px}.piani{gap:10px}.piani li{padding:4px 9px 6px 11px}.piani img{width:34px;height:45px}.piani .sale>span{line-height:20px}}
 </style>
 <section class="vista" id="menu">
   <h1 class="strisce">Pinaco<br>disco</h1>
-  <p class="sotto">Nove sale e il Direttore.<br>Se perdi, ricominci dal piano.</p>
+  <p class="sotto"><span>Nove sale e il Direttore.</span><b>Di giorno museo, di notte club</b></p>
+  <button id="cartaHome" aria-label="Carta: passa da giorno a notte" aria-pressed="false"><img alt="" src="o-gioconda.webp" draggable="false"><i>Tocca</i></button>
   <button class="audio" data-audio></button>
   <ol class="piani" id="piani"></ol>
   <div class="sali"><button class="tasto" id="sali" data-sali></button></div>
@@ -164,6 +192,13 @@ div.casella{background:#0f6059;box-shadow:inset 0 0 0 2px #2a9d90}
 .audio{flex:none;width:44px;height:44px;border-radius:50%;background:var(--scuro);color:var(--crema);box-shadow:0 0 0 3px var(--crema);display:flex;align-items:center;justify-content:center}
 .audio svg{width:24px;height:24px;display:block}
 #menu .audio{position:absolute;top:22px;right:18px}
+#menu .sotto span,#menu .sotto b{display:block}
+#menu .sotto b{font:400 17px/22px var(--titoli)}
+#cartaHome{position:absolute;right:74px;top:16px;width:60px;height:80px;padding:3px;background:var(--crema);box-shadow:0 0 0 3px var(--scuro);transform:rotate(6deg);transition:transform .25s}
+#cartaHome img{display:block;width:100%;height:100%}
+#cartaHome i{position:absolute;left:50%;bottom:-9px;translate:-50% 0;padding:0 8px 2px;border-radius:99px;background:var(--scuro);color:var(--crema);font:600 12px/15px var(--testo);font-style:normal}
+#cartaHome.notte{background:var(--scuro);box-shadow:0 0 0 3px var(--crema),0 0 0 6px var(--scuro);transform:rotate(-6deg)}
+#cartaHome.notte i{display:none}
 #p3 .barra .conta{flex:1;white-space:nowrap;font-size:clamp(16px,5.2vw,21px)}
 .richiami i{width:16px;height:16px;border-radius:50%;background:var(--scuro);box-shadow:0 0 0 2px var(--crema)}
 .richiami i.on{background:var(--rosso)}
@@ -176,6 +211,9 @@ div.casella{background:#0f6059;box-shadow:inset 0 0 0 2px #2a9d90}
 .vinile svg{width:calc(var(--d,124px)*.19);height:calc(var(--d,124px)*.175);fill:none;stroke:currentColor;stroke-width:4.5}
 .vinile:active,.vinile.giu{transform:translateY(5px);box-shadow:0 0 0 6px var(--l),0 3px 0 3px #150612}
 @keyframes gira{to{transform:rotate(1turn)}}
+.dico{position:absolute;z-index:8;padding:3px 11px 5px;border-radius:14px 14px 14px 3px;background:var(--crema);color:var(--scuro);box-shadow:0 0 0 3px var(--scuro);font:400 18px/21px var(--titoli);white-space:nowrap;pointer-events:none}
+.dico.no{background:var(--rosso);color:var(--crema)}.dico.gioia{background:var(--oro)}
+#p2 .pedana,#p3 .porta{position:relative}
 .esito{position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;justify-content:flex-end;background:linear-gradient(#2a0f2600 0,#2a0f26d9 36%,#2a0f26 66%);padding:18px 18px 16px;gap:10px;text-align:center}
 .esito h2{font:400 clamp(34px,11vw,44px)/1 var(--titoli);color:var(--oro);text-wrap:balance}
 .esito p{font:600 17px/23px var(--testo);text-wrap:balance}
@@ -212,24 +250,26 @@ div.casella{background:#0f6059;box-shadow:inset 0 0 0 2px #2a9d90}
 #p1.festa .quadro .o{visibility:hidden}
 #p1.festa:not(.b) .quadro .d,#p1.festa.b .quadro .e{visibility:visible}
 #p1.beccato .quadro img{filter:sepia(1) hue-rotate(-40deg) saturate(2) brightness(.92)}
-#p1 .pedana{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;height:158px;padding:0 20px 16px 8px}
-#p1 .guardia{--foglio:url(g1.png);margin-bottom:-4px}
-#p1 .fumetto{position:absolute;left:94px;bottom:126px;z-index:6;min-width:60px;height:60px;padding:0 10px;border-radius:30px 30px 30px 7px;background:var(--crema);color:var(--scuro);font:400 44px/58px var(--titoli);text-align:center;box-shadow:0 0 0 3px var(--scuro);display:none;align-items:center;justify-content:center}
+#p1 .pedana{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;height:176px;padding:0 16px 18px 6px}
+#p1 .guardia{--foglio:url(g1.png);--z:2.45;margin-bottom:-12px}
+#p1 .vinile{--d:112px}
+#p1 .fumetto{position:absolute;left:108px;bottom:146px;z-index:6;min-width:60px;height:60px;padding:0 10px;border-radius:30px 30px 30px 7px;background:var(--crema);color:var(--scuro);font:400 44px/58px var(--titoli);text-align:center;box-shadow:0 0 0 3px var(--scuro);display:none;align-items:center;justify-content:center}
 #p1.sospetto .fumetto,#p1.guarda .fumetto,#p1.beccato .fumetto{display:flex}
 #p1.beccato .fumetto{background:var(--rosso);color:var(--crema)}
 #p1 .fumetto svg{width:46px;height:28px;display:block}
-#p1 .dice{position:absolute;left:124px;right:150px;bottom:44px;font:600 16px/20px var(--testo);color:var(--crema);text-align:center}
+#p1 .dice{position:absolute;left:142px;right:134px;bottom:50px;font:600 16px/20px var(--testo);color:var(--crema);text-align:center}
 #p1 .dice b{display:block;font:400 44px/1 var(--titoli);color:var(--oro)}
 #p1Disco.pulsa{animation:pulsa 1.1s ease-in-out infinite}
 #p1Disco.giu::before{animation-duration:.8s}
 @keyframes pulsa{50%{box-shadow:0 0 0 9px var(--l),0 8px 0 3px #150612}}
-#p1Molla{position:absolute;right:14px;bottom:146px;z-index:7;padding:3px 16px 7px;border-radius:99px;background:var(--oro);color:var(--scuro);font:400 30px/1.1 var(--titoli);box-shadow:0 0 0 4px var(--scuro);animation:pulsa2 .3s ease-in-out infinite alternate}
+#p1Molla{position:absolute;right:14px;bottom:154px;z-index:7;padding:3px 16px 7px;border-radius:99px;background:var(--oro);color:var(--scuro);font:400 30px/1.1 var(--titoli);box-shadow:0 0 0 4px var(--scuro);animation:pulsa2 .3s ease-in-out infinite alternate}
 @keyframes pulsa2{to{transform:scale(1.12)}}
 #p1.lati.festa .quadro.spento{border-color:var(--scuro);box-shadow:none;opacity:.6}
 #p1.lati.festa .quadro.spento .o{visibility:visible}#p1.lati.festa .quadro.spento .d,#p1.lati.festa .quadro.spento .e{visibility:hidden}
 #p1.lati .sala::after{content:'';position:absolute;left:50%;top:0;bottom:0;border-left:4px dashed #2a0f2680}
 #p1.lati[data-lato="0"]:is(.sospetto,.guarda,.beccato) .fascio{right:50%}#p1.lati[data-lato="1"]:is(.sospetto,.guarda,.beccato) .fascio{left:50%}
-@media (max-height:610px){#p1 .pedana{height:124px;padding-bottom:10px}#p1 .guardia{--z:1.5}#p1 .vinile{--d:100px}#p1 .fumetto{left:70px;bottom:92px}#p1 .dice{left:96px;right:122px;bottom:30px}#p1Molla{bottom:114px}}
+@media (max-width:350px){#p1 .guardia{--z:2.15}#p1 .vinile{--d:108px}#p1 .dice{left:124px;right:126px}#p1 .fumetto{left:94px}}
+@media (max-height:610px){#p1 .pedana{height:140px;padding-bottom:12px}#p1 .guardia{--z:1.95;margin-bottom:-10px}#p1 .vinile{--d:100px}#p1 .fumetto{left:86px;bottom:112px}#p1 .dice{left:116px;right:120px;bottom:34px}#p1Molla{bottom:124px}}
 </style>
 <section class="vista" id="p1" hidden>
   <header class="barra">
@@ -267,6 +307,10 @@ div.casella{background:#0f6059;box-shadow:inset 0 0 0 2px #2a9d90}
 .tess.su .d{visibility:visible}.tess.su .o{visibility:hidden}
 .tess.via{transition:transform .24s ease-in,opacity .24s ease-in;opacity:0;z-index:4}
 .tess.accenna{animation:accenna .9s ease-in-out infinite}
+.vetrina{position:absolute;inset:0;z-index:12;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#2a0f26b3}
+.vetrina img{width:min(68%,250px);max-height:72%;aspect-ratio:3/4;border:6px solid var(--crema);box-shadow:0 0 0 5px var(--scuro);animation:vetrina .4s cubic-bezier(.2,1.6,.4,1) both}
+.vetrina b{font:400 30px/34px var(--titoli);color:var(--oro);text-shadow:0 3px 0 var(--scuro)}
+@keyframes vetrina{from{transform:scale(.3) rotate(-14deg)}to{transform:rotate(-3deg)}}
 @keyframes accenna{50%{box-shadow:0 0 0 4px var(--crema)}}
 .filo{position:absolute;inset:0;width:100%;height:100%;z-index:5;pointer-events:none;overflow:visible}
 .filo polyline{fill:none;stroke-linecap:round;stroke-linejoin:round}
@@ -278,8 +322,9 @@ div.casella{background:#0f6059;box-shadow:inset 0 0 0 2px #2a9d90}
 .conto.vale{background:var(--oro);color:var(--scuro);box-shadow:0 0 0 3px var(--scuro)}
 .conto.tutti{background:var(--rosa);color:var(--scuro);box-shadow:0 0 0 3px var(--scuro)}
 #p2Dito{position:absolute;left:0;top:0;z-index:7;width:38px;height:38px;margin:-19px 0 0 -19px;border-radius:50%;background:#fff0d2e6;box-shadow:0 0 0 4px var(--scuro);pointer-events:none}
-#p2 .pedana{display:flex;align-items:center;gap:10px;height:104px;padding:8px 16px 6px 10px}
-#p2 .guardia{--foglio:url(g2.png);--z:1.25}
+#p2 .pedana{display:flex;align-items:center;gap:10px;height:136px;padding:4px 16px 4px 6px}
+#p2 .guardia{--foglio:url(g2.png);--z:1.75}
+@media (max-height:610px){#p2 .pedana{height:112px}#p2 .guardia{--z:1.45}}
 #p2 .dice{flex:1;font:600 16px/20px var(--testo);text-wrap:balance}
 .mosse{flex:none;width:76px;height:76px;border-radius:50%;background:var(--crema);color:var(--scuro);display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 0 0 3px var(--scuro),0 0 0 6px var(--rosa)}
 .mosse b{font:400 34px/30px var(--titoli)}.mosse span{font:600 13px/14px var(--testo)}
@@ -308,11 +353,15 @@ div.casella{background:#0f6059;box-shadow:inset 0 0 0 2px #2a9d90}
 
 <style>
 /* ---- 3. Sei in lista? ---- */
-#p3{background:#b98ac6}
-#p3::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 118%,#9d6cab 0 46%,#0000 46.2%),radial-gradient(circle at 50% 118%,#ab7bb9 0 62%,#0000 62.2%)}
-#p3 .conta{flex:1;font:400 22px/1 var(--titoli);color:var(--scuro)}
+#p3{background:#2f5fb8}
+/* fasce anni Settanta che salgono dal basso, ferme: i quadri restano in primo piano */
+#p3::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 112%,#d62a43 0 80px,#2a0f26 80px 84px,#e8672f 84px 148px,#2a0f26 148px 152px,#ffb21c 152px 216px,#2a0f26 216px 220px,#fff0d2 220px 270px,#2a0f26 270px 274px,#ff7aa8 274px 344px,#2a0f26 344px 348px,#b4437f 348px 420px,#2a0f26 420px 424px,#16877c 424px 510px,#2a0f26 510px 514px,#2f5fb8 514px)}
+#p3 .conta{flex:1;font:400 22px/1 var(--titoli);color:var(--crema);text-shadow:0 2px 0 var(--scuro),0 -2px 0 var(--scuro),2px 0 0 var(--scuro),-2px 0 0 var(--scuro)}
+#p3 .avviso:not([hidden]){inset:auto 18px;top:32%;padding:10px 16px 12px;border-radius:18px;background:var(--crema);box-shadow:0 0 0 3px var(--scuro)}
+#p3 .pedana p:not(:empty){margin:0 10px;padding:5px 9px 7px;border-radius:12px;background:var(--scuro);color:var(--crema)}
 #p3 .porta{position:relative;flex:none;display:flex;align-items:flex-end;gap:10px;padding:2px 14px 0 8px;z-index:2}
-#p3 .guardia{--foglio:url(g3.png);--z:1.25}
+#p3 .guardia{--foglio:url(g3.png);--z:1.75}
+@media (max-width:350px){#p3 .guardia{--z:1.55}}
 #p3 .lista{position:relative;flex:1;min-height:104px;padding:26px 8px 10px;border-radius:14px;background:var(--crema);color:var(--scuro);box-shadow:0 0 0 3px var(--scuro);display:flex;gap:8px;justify-content:center;align-items:flex-start}
 #p3 .lista::before{content:attr(data-t);position:absolute;left:0;right:0;top:4px;text-align:center;font:600 14px/18px var(--testo)}
 #p3 .lista.tocca{cursor:pointer}
@@ -359,7 +408,7 @@ div.casella{background:#0f6059;box-shadow:inset 0 0 0 2px #2a9d90}
 .coppie.scoperte img,.coppie .su img,.coppie .si img{visibility:visible}
 .coppie.scoperte button::after,.coppie .su::after,.coppie .si::after{display:none}
 .coppie .si{border-color:var(--oro)}
-@media (max-height:610px){#p3 .pedana{height:104px}#p3 .vinile{--d:84px}#p3 .guardia{--z:1}#p3 .lista{min-height:92px}}
+@media (max-height:610px){#p3 .pedana{height:104px}#p3 .vinile{--d:84px}#p3 .guardia{--z:1.4}#p3 .lista{min-height:92px}}
 </style>
 <section class="vista" id="p3" hidden>
   <header class="barra">
@@ -385,6 +434,51 @@ div.casella{background:#0f6059;box-shadow:inset 0 0 0 2px #2a9d90}
   <div class="esito" id="p3Esito" hidden></div>
 </section>
 
+<style>
+/* ---- Il Direttore: lui spegne, tu riaccendi ---- */
+#p4{background:#5b2a53}
+#p4 .sala{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+#p4 .sala::before{content:'';position:absolute;inset:-70px 0 0;background:radial-gradient(circle at 50% 116%,#43203e 0 52%,#0000 52.2%),radial-gradient(circle at 50% 116%,#4f2549 0 72%,#0000 72.2%)}
+#p4 .parete{position:relative;display:grid;grid-template-columns:repeat(3,var(--qw,90px));gap:var(--gap,10px)}
+#p4 .quadro{position:relative;width:var(--qw,90px);aspect-ratio:3/4;padding:0;border:4px solid var(--scuro);background:var(--scuro);transition:transform .14s ease-out}
+#p4 .quadro img{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+#p4 .quadro .d,#p4 .quadro .e{visibility:hidden}
+#p4 .quadro.on{border-color:var(--crema);box-shadow:0 0 0 3px var(--scuro);transform:rotate(-4deg)}
+#p4 .quadro.on.b{transform:translateY(-5px) rotate(4deg)}
+#p4 .quadro.on .o{visibility:hidden}
+#p4 .quadro.on:not(.b) .d,#p4 .quadro.on.b .e{visibility:visible}
+#p4 .quadro.luce{z-index:2;border-color:var(--oro);box-shadow:0 0 0 5px var(--crema),0 0 0 8px var(--scuro);transform:none}
+#p4 .quadro.luce::after{content:'';position:absolute;inset:0;background:#fff0d273}
+#p4 .quadro.sbaglio{animation:trema .4s steps(6)}
+#p4Linea{position:absolute;border:3px dashed var(--crema);border-radius:12px;pointer-events:none}
+#p4Torcia{position:absolute;z-index:3;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:var(--oro);color:var(--scuro);box-shadow:0 0 0 3px var(--scuro);display:flex;align-items:center;justify-content:center;pointer-events:none}
+#p4Torcia svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round}
+#p4Torcia.pulsa{animation:pulsa2 .25s ease-in-out infinite alternate}
+#p4 .pedana{display:flex;align-items:center;gap:10px;height:136px;padding:4px 16px 4px 6px}
+#p4 .guardia{--foglio:url(g5.png);--z:1.75}
+#p4 .dice{flex:1;font:600 16px/20px var(--testo);text-wrap:balance}
+@media (max-height:610px){#p4 .pedana{height:100px}#p4 .guardia{--z:1.3}}
+.g-luce{width:52px;height:67px;border:3px solid var(--oro);border-radius:5px;background:#fff0d273;z-index:2}
+.g-ballo{border-color:var(--crema)}
+</style>
+<section class="vista" id="p4" hidden>
+  <header class="barra">
+    <button class="indietro" data-esci aria-label="Torna ai piani"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg></button>
+    <div class="misura" role="img" id="p4Misura"><i></i><b><span>0</span><small>di 12 ballano</small></b></div>
+    <div class="richiami" role="img" id="p4Richiami"><i></i><i></i><i></i></div>
+    <button class="audio" data-audio></button>
+  </header>
+  <div class="sala" id="p4Sala">
+    <div class="parete" id="p4Parete"></div>
+  </div>
+  <footer class="pedana">
+    <div class="guardia" id="p4Guardia"></div>
+    <p class="dice" id="p4Dice" role="status"></p>
+    <div class="mosse" id="p4Giri"><b>12</b><span>giri</span></div>
+  </footer>
+  <div class="esito" id="p4Esito" hidden></div>
+</section>
+
 <section class="vista" id="storia" hidden></section>
 
 <section class="vista" id="finale" hidden>
@@ -407,9 +501,9 @@ div.casella{background:#0f6059;box-shadow:inset 0 0 0 2px #2a9d90}
 </div>
 
 <script>let room=1;const Foto={calme:()=>Promise.resolve()};</script>
-<script>window.V='?v=5'</script>
-<script src="musica.js?v=5"></script>
-<script src="storie.js?v=5"></script>
+<script>window.V='?v=6'</script>
+<script src="musica.js?v=6"></script>
+<script src="storie.js?v=6"></script>
 <script>
 'use strict';
 /* ---------- attrezzi comuni ---------- */
@@ -462,15 +556,15 @@ const Album=(()=>{
 const Sfide=(()=>{
   const L=[
     ['Fai un trenino da sei: ballano tutti','treno',d=>d>=6],
-    ['Supera una sala del piano 2 senza richiami','p1',d=>!d.richiami],
-    ['Alla porta, nemmeno uno sbaglio','p3',d=>!d.richiami],
-    ['Al piano 2 arriva a ×4','molti',d=>d>=4],
+    ['Supera una sala Disco senza richiami','p1',d=>!d.richiami],
+    ['In una sala della lista, nemmeno uno sbaglio','p3',d=>!d.richiami],
+    ['In una sala Disco arriva a ×4','molti',d=>d>=4],
     ['Vinci un Trenino con 3 mosse d’anticipo','p2',d=>d>=3],
-    ['Al piano 2 molla per un pelo','pelo',()=>true],
+    ['In una sala Disco molla per un pelo','pelo',()=>true],
     ['Arriva in discoteca','cima',()=>true],
-    ['Vinci alla porta senza sbirciare la lista','p3',d=>!d.sbirciate],
+    ['Con la lista coperta, vinci senza sbirciare','p3',d=>!d.sbirciate],
     ['Fai un trenino da otto','treno',d=>d>=8],
-    ['Supera una sala del piano 2 in meno di 35 secondi','p1',d=>d.sec<35],
+    ['Supera una sala Disco in meno di 35 secondi','p1',d=>d.sec<35],
     ['Vinci un Trenino con 6 mosse d’anticipo','p2',d=>d>=6],
     ['Arriva in discoteca senza richiami né sbagli','cima',d=>!d]];
   let i=0;try{i=+localStorage.getItem('pinacodisco-sfida')||0}catch(e){}
@@ -485,72 +579,164 @@ const Sfide=(()=>{
     svuota(){i=0;salvaI()}};
 })();
 const PIANI=[
-  {nome:'Trenino',regola:'Unisci col dito i quadri uguali.',img:'girasoli'},
-  {nome:'Un, due, tre, Disco!',regola:'Tieni premuto. Molla quando guarda.',img:'gioconda'},
-  {nome:'Sei in lista?',regola:'Riconosci chi è invitato.',img:'attore'}];
-// nove sale e il Direttore (tre prove di fila): ogni sala ha una regola sua
+  {nome:'Al tramonto',img:'girasoli'},
+  {nome:'Di sera',img:'gioconda'},
+  {nome:'A notte fonda',img:'attore'}];
+// nove sale e il Direttore (una prova sola): ogni sala ha una regola sua
 const SALE=[
-  {v:'p2',piano:0,nome:'1-1',dice:'Unisci col dito tre quadri uguali o di più. Da sei in su ballano tutti.',n:5,meta:60,mosse:12},
-  {v:'p2',piano:0,nome:'1-2',modo:'piste',dice:'Accendi la pista: dove passa un trenino la casella si illumina. Accendile tutte.',n:5,meta:25,mosse:18},
-  {v:'p2',piano:0,nome:'1-3',modo:'vip',dice:'Tre ospiti d’onore, con la cornice d’oro. Libera la strada e falli scendere fino in fondo.',n:5,meta:3,mosse:18},
-  {v:'p1',piano:1,nome:'2-1',dice:'Tieni premuto per far ballare. Molla quando il guardasala si gira.',meta:160,pre:[1,.85,.7],doppia:[0,.15,.25],finta:0},
-  {v:'p1',piano:1,nome:'2-2',modo:'lati',dice:'Ora guarda un lato alla volta: balla dall’altra parte. Se guarda dappertutto, molla.',meta:230,pre:[1,.85,.75],doppia:[.15,.25,.3],finta:0},
-  {v:'p1',piano:1,nome:'2-3',modo:'banco',dice:'La festa conta solo se molli in tempo. Otto sguardi: più resisti, più vale.',meta:160,sguardi:8,pre:[.85,.72,.62],doppia:[.2,.3,.35],finta:.3},
-  {v:'p3',piano:2,nome:'3-1',dice:'A destra entra chi è in lista, a sinistra resta fuori chi non c’è.',giri:[{inv:3,fuori:3},{inv:4,fuori:4,coperta:true}],sbirci:2},
-  {v:'p3',piano:2,nome:'3-2',modo:'dettaglio',dice:'Si vede solo un particolare. Di quale invitato è?',domande:6},
-  {v:'p3',piano:2,nome:'3-3',modo:'coppie',dice:'Ritrova le coppie: lo stesso quadro di giorno e di notte.',coppie:6,errori:6},
-  {v:'p2',piano:3,nome:'Il Direttore',dice:'Tre prove di fila, senza pause. La prima: sei quadri diversi e solo dodici mosse.',n:6,meta:50,mosse:12},
-  {v:'p1',piano:3,nome:'Il Direttore',modo:'lati',dice:'La seconda: guarda a sinistra, a destra o dappertutto, e ha poca pazienza.',meta:240,pre:[.75,.65,.55],doppia:[.3,.4,.45],finta:0},
-  {v:'p3',piano:3,nome:'Il Direttore',dice:'L’ultima: cinque invitati, lista coperta, una sola sbirciata.',giri:[{inv:5,fuori:6,coperta:true}],sbirci:1}];
-const FINE=SALE.length,BRANI=[3,1,0,4]; // un brano per piano, il più veloce per il Direttore
+  {v:'p1',piano:0,nome:'1-1',dice:'Tieni premuto. Molla se guarda.',meta:160,pre:[1,.85,.7],doppia:[0,.15,.25],finta:0},
+  {v:'p2',piano:0,nome:'1-2',primo:true,dice:'Unisci tre o più quadri uguali.',n:5,meta:60,mosse:12},
+  {v:'p3',piano:0,nome:'1-3',primo:true,dice:'A destra entra chi è in lista.',giri:[{inv:3,fuori:3},{inv:4,fuori:4,coperta:true}],sbirci:2},
+  {v:'p1',piano:1,nome:'2-1',modo:'lati',dice:'Balla dal lato che non guarda.',meta:230,pre:[1,.85,.75],doppia:[.15,.25,.3],finta:0},
+  {v:'p2',piano:1,nome:'2-2',modo:'piste',dice:'Accendi tutte le caselle.',n:5,meta:25,mosse:18},
+  {v:'p3',piano:1,nome:'2-3',modo:'dettaglio',dice:'Di chi è il particolare?',domande:6},
+  {v:'p1',piano:2,nome:'3-1',modo:'banco',dice:'Molla in tempo: 8 sguardi.',meta:160,sguardi:8,pre:[.85,.72,.62],doppia:[.2,.3,.35],finta:.3},
+  {v:'p2',piano:2,nome:'3-2',modo:'vip',dice:'Fai scendere i 3 ospiti d’oro.',n:5,meta:3,mosse:18},
+  {v:'p3',piano:2,nome:'3-3',modo:'coppie',dice:'Ritrova giorno e notte.',coppie:6,errori:6},
+  // il Direttore: una parete di 12 quadri. giri = quante volte passa; apre = sosta su ogni quadro nel giro d'apertura, quando li spegne tutti (a tocchi fermi);
+  // sosta (su ogni quadro) e pausa (fra un giro e l'altro), in secondi, vanno dal primo al secondo valore man mano che la parete si riempie,
+  // fra i due numeri di 'svelto' (quadri accesi); annuncio = preavviso sul bordo; colonne = da quanti quadri accesi passa anche in verticale;
+  // grazia = tolleranza se la luce arriva proprio mentre tocchi. Tutto tarato a stima
+  {v:'p4',piano:3,nome:'Il Direttore',dice:'Riaccendi i quadri spenti. Mai quello nella luce.',giri:12,apre:.15,sosta:[.42,.24],pausa:[1.8,.8],annuncio:.4,colonne:9,svelto:[3,11],grazia:.12}];
+const FINE=SALE.length,BRANI={p2:3,p1:1,p3:0},BRANO_DIRETTORE=4; // un brano per gioco, il più veloce per il Direttore
 let S=SALE[0]; // la sala aperta
 const leggiCosa=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
 const scriviCosa=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 // la salita: piani superati, quadri che hanno ballato, storie ancora da raccontare
-let SALITA=leggiCosa('pinacodisco-salita3',{n:0,quadri:[]});
+let SALITA=leggiCosa('pinacodisco-salita5',null);
+if(!SALITA){const v=leggiCosa('pinacodisco-salita4',{n:0,quadri:[]});SALITA=v.n>=12?Object.assign(v,{n:FINE}):v.n>9?{n:9,quadri:[]}:v}
 const sentite=leggiCosa('pinacodisco-prove-storie',[]);
-const salva=()=>scriviCosa('pinacodisco-salita3',SALITA);
+const salva=()=>scriviCosa('pinacodisco-salita5',SALITA);
 function daCapo(){SALITA={n:0,quadri:[]};salva()}
 function conti(){
   const n=SALITA.n,c=CONTI.salita;
   const stato=i=>i<n?'fatto':i===n?'ora':'chiuso';
   const tocca=' data-sali role="button" tabindex="0"';
-  $('piani').innerHTML='<li class="boss '+(n>=FINE?'fatto':n>=9?'ora':'chiuso')+'"'+(n>=9&&n<FINE?tocca:'')+'><b>Il Direttore</b><small>Tre prove di fila</small></li>'+[2,1,0].map(p=>{const P=PIANI[p],st=n>=p*3+3?'fatto':n>=p*3?'ora':'chiuso';
-    return'<li class="fila '+st+'"'+(st==='ora'?tocca:'')+'><b>'+P.nome+'</b><div class="sale">'+[0,1,2].map(j=>'<span class="'+stato(p*3+j)+'">'+(p+1)+'-'+(j+1)+'</span>').join('')+'</div><img src="'+(st==='fatto'?'d-':'o-')+P.img+'.webp" alt="" draggable="false"></li>'}).join('');
+  $('piani').innerHTML='<li class="boss '+(n>=FINE?'fatto':n>=9?'ora':'chiuso')+'"'+(n>=9&&n<FINE?tocca:'')+'><b>Il Direttore</b><small>Lui spegne, tu riaccendi</small></li>'+[2,1,0].map(p=>{const P=PIANI[p],st=n>=p*3+3?'fatto':n>=p*3?'ora':'chiuso';
+    return'<li class="fila '+st+'"'+(st==='ora'?tocca:'')+'><b>'+P.nome+'</b><div class="sale">'+[0,1,2].map(j=>'<span class="'+stato(p*3+j)+'">'+(p+1)+'-'+(j+1)+(DISCHI[(p+1)+'-'+(j+1)]?disegnaDischi(DISCHI[(p+1)+'-'+(j+1)]):'')+'</span>').join('')+'</div><img src="'+(st==='fatto'?'d-':'o-')+P.img+'.webp" alt="" draggable="false"></li>'}).join('');
   $('sali').textContent=n>=FINE?'In discoteca':n>=9?'Dal Direttore':n?'Sala '+SALE[n].nome:'Entra';
   $('salite').textContent=c&&c.g?'Salite: '+c.g+', in cima: '+(c.v||0):'';
-  $('azzera').hidden=!(c&&c.g||Album.quante);$('azzera').textContent='Azzera tutto';
+  $('azzera').hidden=!(c&&c.g||Album.quante||Object.keys(DISCHI).length);$('azzera').textContent='Azzera tutto';
   $('nAlbum').textContent=Album.quante+'/'+TUTTI.length;
   $('sfida').innerHTML=Sfide.ora?'<b>Sfida '+Sfide.numero+' di '+Sfide.tutte+':</b> '+Sfide.ora:'<b>Tutte le sfide vinte.</b>';
   prepara(Math.max(meglio,SALITA.n));
 }
+// la carta della home: di giorno museo, di notte club
+let notteHome=false,giroHome=0;
+function cartaHome(notte){
+  const c=$('cartaHome'),I=c.querySelector('img');notteHome=notte;clearInterval(giroHome);c.classList.toggle('notte',notte);c.setAttribute('aria-pressed',notte);
+  I.src=(notte?'d':'o')+'-gioconda.webp';let i=0;
+  if(notte&&!fermo.matches)giroHome=setInterval(()=>{I.src=(++i&1?'e':'d')+'-gioconda.webp'},500);
+}
+$('cartaHome').onclick=()=>{const n=!notteHome;carica('d-gioconda.webp');carica('e-gioconda.webp');Musica.fx('carta','red');cartaHome(n);if(n){const a=$('menu'),b=$('cartaHome');coriandoli(a,18,FESTA,b.offsetLeft+b.offsetWidth/2,b.offsetTop+b.offsetHeight/2,70)}};
 $('azzera').onclick=()=>{const b=$('azzera');if(b.textContent!=='Sicuro? Tocca ancora'){b.textContent='Sicuro? Tocca ancora';return}
-  Album.svuota();Sfide.svuota();meglio=0;scriviCosa('pinacodisco-meglio2',0);for(const p in CONTI)delete CONTI[p];try{localStorage.removeItem('pinacodisco-prove')}catch(e){}daCapo();conti()};
-function sali(){if(SALITA.n>=FINE)return mostra('finale');if(!SALITA.n)segna('salita','g');mostra(SALE[SALITA.n].v)}
+  Album.svuota();Sfide.svuota();DISCHI={};scriviCosa('pinacodisco-dischi',DISCHI);meglio=0;scriviCosa('pinacodisco-meglio3',0);for(const p in CONTI)delete CONTI[p];try{localStorage.removeItem('pinacodisco-prove')}catch(e){}daCapo();conti()};
+function sali(){if(SALITA.n>=FINE)return mostra('finale');if(!SALITA.n&&!SALITA.ko)segna('salita','g');mostra(SALE[SALITA.n].v)}
+// da uno a tre dischi per sala: mosse avanzate nel Trenino, richiami o errori nelle altre. Resta il risultato migliore
+let DISCHI=leggiCosa('pinacodisco-dischi',{});
+function dischiPresi(){
+  if(S.v==='p2')return P2.mosse>=3?3:P2.mosse>=1?2:1;
+  if(S.modo==='coppie')return P3.richiami<=2?3:P3.richiami<=4?2:1;
+  return 3-Math.min(2,S.v==='p1'?P1.richiami:P3.richiami);
+}
+const disegnaDischi=(n,cls)=>'<span class="dischi'+(cls||'')+'" role="img" aria-label="'+n+(n===1?' disco':' dischi')+' su 3">'+[0,1,2].map(i=>'<i class="'+(i<n?'si':'')+'"></i>').join('')+'</span>';
 // sala superata: si salva subito. A fine piano le storie di due quadri che hanno ballato (prima quelle mai sentite)
 function salaFatta(quadri,testo,ritardo){
-  const mia=manche,v=S.v,fatte=++SALITA.n;arrivo=fatte;if(arrivo>meglio){meglio=arrivo;scriviCosa('pinacodisco-meglio2',meglio)}
+  const mia=manche,v=S.v,presi=S.piano<3?dischiPresi():0;
+  if(presi){DISCHI[S.nome]=Math.max(presi,DISCHI[S.nome]||0);scriviCosa('pinacodisco-dischi',DISCHI)}
+  const fatte=++SALITA.n;SALITA.ko=0;arrivo=fatte;if(arrivo>meglio){meglio=arrivo;scriviCosa('pinacodisco-meglio3',meglio)}
   SALITA.quadri=[...new Set((SALITA.quadri||[]).concat(quadri))];
   const piano=fatte<=9&&fatte%3===0,ultima=fatte===FINE;
   if(piano||ultima){SALITA.storie=mischia(SALITA.quadri.slice()).sort((a,b)=>sentite.lastIndexOf(a)-sentite.lastIndexOf(b)).slice(0,2);SALITA.quadri=[]}
   salva();if(ultima)segna('salita','v');
-  const titolo=ultima?'Il Direttore balla!':piano?'Piano '+fatte/3+' superato!':fatte>9?'Prova '+(fatte-9)+' di 3':'Sala '+S.nome+' superata!';
-  const tasti=piano||ultima?'<button class="tasto" data-storie>Lo sapevi che?</button><button class="tasto due" data-condividi>Condividi</button>':'<button class="tasto" data-sali>'+(fatte>9?'Avanti':'Sala '+SALE[fatte].nome)+'</button>';
-  setTimeout(()=>{if(mia===manche)esito(v,titolo,testo,tasti)},ritardo);
+  const titolo=ultima?'Il Direttore balla!':piano?'Piano '+fatte/3+' superato!':'Sala '+S.nome+' superata!';
+  const tasti=piano||ultima?'<button class="tasto" data-storie>Lo sapevi che?</button><button class="tasto due" data-condividi>Condividi</button>':'<button class="tasto" data-sali>'+(fatte>=9?'Dal Direttore':'Sala '+SALE[fatte].nome)+'</button>';
+  setTimeout(()=>{if(mia!==manche)return;esito(v,titolo,testo,tasti);if(presi)$(v+'Esito').querySelector('h2').insertAdjacentHTML('afterend',disegnaDischi(presi,' grandi'))},ritardo);
 }
-// chi perde o esce riparte dalla prima sala del piano (o dalla prima prova del Direttore)
+// chi perde o esce riparte dalla prima sala del piano; dal Direttore si rifa' solo la sua prova
 const inizioPiano=()=>Math.min(9,Math.floor(SALITA.n/3)*3);
 const daDove=()=>inizioPiano()===9?'dal Direttore':'da '+SALE[inizioPiano()].nome;
 function ripiano(){const n=inizioPiano();if(!n)return daCapo();SALITA={n,quadri:[],errori:(SALITA.errori||0)+1};salva()}
-// sala chiusa
+// sala chiusa: la prima volta si riprova la stessa sala, alla seconda di fila si torna a inizio piano.
+// Il Direttore ha una prova sola: chi perde rifa' quella, tutte le volte che vuole.
 function salaPersa(testo,ritardo){
-  const mia=manche,v=S.v,dove=daDove();arrivo=SALITA.n;ripiano();
-  setTimeout(()=>{if(mia===manche)esito(v,'Sala chiusa',testo+' Si ricomincia '+dove+'.','<button class="tasto" data-menu>Ricomincia</button><button class="tasto due" data-condividi>Condividi</button>')},ritardo);
+  const mia=manche,v=S.v,boss=S.piano===3,riprova=boss||!SALITA.ko;arrivo=SALITA.n;
+  if(riprova){if(!boss)SALITA.ko=1;SALITA.errori=(SALITA.errori||0)+1;salva()}
+  const dove=daDove();if(!riprova)ripiano();
+  const poi=boss?' Si rifà solo questa prova.':riprova?' Hai un’altra possibilità.':' Si ricomincia '+dove+'.';
+  const tasti=riprova?'<button class="tasto" data-sali>Riprova</button><button class="tasto due" data-condividi>Condividi</button><button class="mini" data-menu>Mappa</button>'
+    :'<button class="tasto" data-menu>Ricomincia</button><button class="tasto due" data-condividi>Condividi</button>';
+  setTimeout(()=>{if(mia===manche)esito(v,'Sala chiusa',testo+poi,tasti)},ritardo);
+}
+/* ---------- il gesto della sala, mostrato sul cartello: 3 secondi e da capo ---------- */
+function gesto(box,sala){
+  const modo=sala.modo||'base',T=3200;
+  const el=(cls,x,y,html,stile)=>{const e=document.createElement('div');e.className=cls;e.style.cssText='left:'+x+'px;top:'+y+'px;'+(stile||'');e.innerHTML=html||'';box.appendChild(e);return e};
+  const carta=(k,x,y,w,cls)=>el('g-carta '+(cls||''),x,y,'<img alt="" src="o-'+k+'.webp"><img class="n" alt="" src="d-'+k+'.webp">','width:'+w+'px;height:'+Math.round(w*4/3)+'px');
+  const coperta=(x,y,w)=>el('g-carta g-coperta',x,y,'?','width:'+w+'px;height:'+Math.round(w*4/3)+'px');
+  // passi: [frazione del ciclo, proprieta']; tra un passo e l'altro si scorre, con "scatto" si salta
+  const muovi=(e,passi,scatto)=>{const f=passi.map(([o,p])=>Object.assign({offset:o},scatto?{easing:'step-end'}:{},p));if(f[0].offset>0)f.unshift(Object.assign({},f[0],{offset:0}));const u=f[f.length-1];if(u.offset<1)f.push(Object.assign({},u,{offset:1}));e.animate(f,{duration:T,iterations:Infinity})};
+  const notte=(e,da,a)=>muovi(e.querySelector('.n'),[[0,{opacity:0}],[da,{opacity:1}],[a,{opacity:0}]],true);
+  const dito=passi=>muovi(el('g-dito',0,0),passi.map(([o,x,y,giu,via])=>[o,{transform:'translate('+x+'px,'+y+'px) scale('+(giu?.8:1.15)+')',opacity:via?0:1}]));
+  const segno=(t,x,y,da,a,cls)=>muovi(el('g-segno '+(cls||''),x,y,t),[[0,{opacity:0}],[da,{opacity:1}],[a,{opacity:0}]],true);
+  if(sala.v==='p4'){
+    // tre quadri che ballano: la luce passa e li spegne, il dito li riaccende appena la luce se n'e' andata
+    el('g-guardia',2,46,'','background-image:url(g5.png);background-position:'+100/6+'% 0');
+    const xs=[82,134,186],y=40,ks=['gioconda','girasoli','urlo'];
+    xs.forEach((x,i)=>{const c=carta(ks[i],x,y,46,'g-ballo'),sp=.1+i*.18,ri=sp+.3;
+      muovi(c.querySelector('.n'),[[0,{opacity:1}],[sp,{opacity:0}],[ri,{opacity:1}]],true);
+      muovi(c,[[0,{borderColor:'#fff0d2'}],[sp,{borderColor:'#2a0f26'}],[ri,{borderColor:'#fff0d2'}]],true)});
+    muovi(el('g-luce',0,0),[[0,{opacity:0,transform:'translate('+(xs[0]-3)+'px,'+(y-3)+'px)'}],[.1,{opacity:1,transform:'translate('+(xs[0]-3)+'px,'+(y-3)+'px)'}],[.28,{opacity:1,transform:'translate('+(xs[1]-3)+'px,'+(y-3)+'px)'}],[.46,{opacity:1,transform:'translate('+(xs[2]-3)+'px,'+(y-3)+'px)'}],[.64,{opacity:0,transform:'translate('+(xs[2]-3)+'px,'+(y-3)+'px)'}]],true);
+    const cy=y+34;
+    dito([[0,xs[0]+23,cy+52,0],[.3,xs[0]+23,cy+52,0],[.38,xs[0]+23,cy,0],[.4,xs[0]+23,cy,1],[.46,xs[0]+23,cy,0],[.56,xs[1]+23,cy,0],[.58,xs[1]+23,cy,1],[.64,xs[1]+23,cy,0],[.74,xs[2]+23,cy,0],[.76,xs[2]+23,cy,1],[.82,xs[2]+23,cy,0],[1,xs[2]+23,cy+52,0]]);
+  }else if(sala.v==='p1'){
+    const G=el('g-guardia',4,44,'','background-image:url(g1.png)'),posaG=n=>({backgroundPosition:n*100/6+'% 0'});
+    if(modo==='lati'){
+      const a=carta('gioconda',80,22,62),b=carta('girasoli',170,22,62);notte(a,.1,.45);notte(b,.55,.9);
+      el('g-riga',155,10,'','height:120px');
+      segno('&rarr;',26,8,.02,.45,'g-fumo');segno('&larr;',26,8,.5,.95,'g-fumo');
+      muovi(G,[[0,posaG(1)]],true);
+      dito([[0,111,120,0],[.1,111,88,1],[.45,111,88,1],[.55,201,88,1],[.9,201,88,1],[1,111,120,0]]);
+    }else{
+      const a=carta('gioconda',88,22,62),b=carta('girasoli',164,22,62);notte(a,.1,.58);notte(b,.1,.58);
+      muovi(G,[[0,posaG(5)],[.4,posaG(0)],[.6,posaG(1)],[.95,posaG(5)]],true);
+      segno('?',26,8,.4,.6,'g-fumo');segno('<span class="g-occhi">'+OCCHI+'</span>',14,8,.6,.94,'g-fumo');
+      dito([[0,156,126,0],[.1,156,96,1],[.55,156,96,1],[.62,184,122,0],[1,184,122,0]]);
+      if(modo==='banco'){segno('+24',130,4,.58,.95,'g-punti');segno('8 sguardi',90,118,0,.58,'g-nota');segno('7 sguardi',90,118,.6,1,'g-nota')}
+    }
+  }else if(sala.v==='p2'){
+    const xs=[30,100,170],y=modo==='vip'?70:34,w=50;
+    if(modo==='piste')xs.forEach(x=>{const t=el('g-casella',x-4,y-4,'','width:58px;height:75px');muovi(t,[[0,{background:'#0006'}],[.66,{background:'#fff0d2'}]],true)});
+    const cc=xs.map((x,i)=>{const c=carta('girasoli',x,y,w);const su=.14+i*.2;notte(c,su,.99);
+      muovi(c,[[0,{transform:'none',opacity:1}],[.62,{transform:'none',opacity:1}],[.76,{transform:'translateY(-46px) rotate('+(i-1)*14+'deg)',opacity:0}],[.96,{transform:'translateY(-46px)',opacity:0}],[1,{transform:'none',opacity:1}]]);return c});
+    if(modo==='vip'){const o=carta('gioconda',100,4,w,'g-oro');muovi(o,[[0,{transform:'none'}],[.68,{transform:'none'}],[.86,{transform:'translateY(66px)'}],[.99,{transform:'translateY(66px)'}]])}
+    const cy=y+33;
+    dito([[0,55,cy+40,0],[.12,55,cy,1],[.34,125,cy,1],[.56,195,cy,1],[.66,195,cy+30,0,1],[1,55,cy+40,0,1]]);
+  }else if(modo==='dettaglio'){
+    el('g-lente',82,4,'','background-image:url(v-gioconda.webp);background-position:44% 94%');
+    ['lattaia','gioconda','urlo'].forEach((k,i)=>{const c=carta(k,44+i*58,88,36,'g-fissa');if(i===1){muovi(c,[[0,{borderColor:'#2a0f26',transform:'none'}],[.55,{borderColor:'#ffd23f',transform:'translateY(-6px)'}]],true)}});
+    dito([[0,200,136,0],[.2,200,136,0],[.5,120,112,0],[.55,120,112,1],[.68,120,112,0],[1,140,132,0]]);
+  }else if(modo==='coppie'){
+    const pos=[[36,8],[96,8],[156,8],[36,76],[96,76],[156,76]];
+    pos.forEach(([x,y],i)=>{const vera=i===0?'o':i===4?'d':null;coperta(x,y,44);
+      if(vera){const c=el('g-carta g-scoperta',x,y,'<img alt="" src="'+vera+'-gioconda.webp">','width:44px;height:59px');const da=i===0?.18:.5;
+        muovi(c,[[0,{opacity:0,borderColor:'#2a0f26'}],[da,{opacity:1,borderColor:'#2a0f26'}],[.66,{opacity:1,borderColor:'#ffd23f'}],[.95,{opacity:0,borderColor:'#2a0f26'}]],true)}});
+    dito([[0,200,100,0],[.14,58,40,0],[.18,58,40,1],[.28,58,40,0],[.46,118,108,0],[.5,118,108,1],[.6,118,108,0],[1,200,130,0]]);
+  }else{
+    // lista: chi c'e' va a destra, chi non c'e' va a sinistra
+    el('g-lista',88,2,'<img alt="" src="d-gioconda.webp">');
+    const a=carta('gioconda',97,52,46),b=carta('urlo',97,52,46);notte(a,.2,.5);
+    muovi(a,[[0,{transform:'none',opacity:1}],[.18,{transform:'none',opacity:1}],[.4,{transform:'translateX(72px) rotate(10deg)',opacity:1}],[.5,{transform:'translateX(90px) rotate(14deg)',opacity:0}],[.99,{transform:'none',opacity:0}]]);
+    muovi(b,[[0,{transform:'none',opacity:0}],[.52,{transform:'none',opacity:1}],[.64,{transform:'none',opacity:1}],[.86,{transform:'translateX(-72px) rotate(-10deg)',opacity:1}],[.96,{transform:'translateX(-90px) rotate(-14deg)',opacity:0}]]);
+    segno('Entra!',158,116,.22,.5,'g-si');segno('Fuori!',8,116,.68,.95,'g-no');
+    dito([[0,120,92,0],[.16,120,92,1],[.4,192,96,1],[.5,192,96,0],[.64,120,92,1],[.86,48,96,1],[.93,48,96,0],[1,120,92,0]]);
+  }
 }
 // il cartello all'ingresso: che cosa c'e' di nuovo in questa sala
 function presenta(v,via){
-  const e=$(v+'Esito');e.className='esito intro';e.innerHTML='<h2>'+(S.piano===3?S.nome:'Sala '+S.nome)+'</h2><p>'+S.dice+'</p><div class="coppia pila"><button class="tasto" data-via>Via!</button><button class="mini" data-menu>Mappa</button></div>';
-  e.hidden=false;P1.via=()=>{e.hidden=true;e.className='esito';e.innerHTML='';via&&via()};
+  const e=$(v+'Esito');e.className='esito intro';const g=(S.piano<3||S.v==='p4')&&!fermo.matches;
+  e.innerHTML='<h2>'+(S.piano===3?S.nome:'Sala '+S.nome)+'</h2>'+(g?'<div class="gesto" aria-hidden="true"></div>':'')+'<p>'+S.dice+'</p><div class="coppia pila"><button class="tasto" data-via>Via!</button><button class="mini" data-menu>Mappa</button></div>';
+  e.hidden=false;if(g)gesto(e.querySelector('.gesto'),S);P1.via=()=>{e.hidden=true;e.className='esito';e.innerHTML='';via&&via()};
 }
 function chiediUscita(){
   if(SALITA.n===inizioPiano())return mostra('menu'); // a inizio piano non si perde niente
@@ -571,6 +757,19 @@ function scritta(dove,t,x,y,classe,ms){
 function misura(p,quanto,su){const m=$(p+'Misura');m.firstElementChild.style.width=Math.min(100,quanto/su*100)+'%';m.querySelector('span').textContent=Math.floor(quanto);m.setAttribute('aria-label',Math.floor(quanto)+' festa su '+su)}
 function lampade(p,n){[...$(p+'Richiami').children].forEach((e,i)=>e.classList.toggle('on',i<n));$(p+'Richiami').setAttribute('aria-label','Richiami: '+n+' su 3')}
 function esito(p,titolo,testo,tasti){const e=$(p+'Esito');e.className='esito';const pila=tasti.includes('data-condividi');e.innerHTML='<h2>'+titolo+'</h2><p>'+testo+'</p><div class="coppia'+(pila?' pila':'')+'">'+tasti+'</div>';e.hidden=false;if(pila)prepara(arrivo)}
+// il guardasala reagisce: salta se gli piace, scuote la testa se no, e ogni tanto dice la sua
+const REAZIONE={p1:{fino:0},p2:{fino:0},p3:{fino:0},p4:{fino:0}};
+const MOSSE_G={
+  gioia:{pose:POSA.ballo,f:['translateY(0)','translateY(-18px)','translateY(0)','translateY(-10px)','translateY(0)']},
+  oh:{pose:[1,1],f:['scale(1)','translateY(-8px) scale(1.08)','scale(1.04)','scale(1)']},
+  no:{pose:[2,2],f:['translateX(0)','translateX(-9px)','translateX(8px)','translateX(-6px)','translateX(4px)','translateX(0)']}};
+function reagisci(p,che,parola,ms){
+  const G=$(p+'Guardia'),m=MOSSE_G[che];ms=ms||1100;REAZIONE[p]={fino:Date.now()+ms,pose:m.pose};posa(G,m.pose[0]);
+  if(!fermo.matches)G.animate(m.f.map(t=>({transform:t})),{duration:Math.min(ms,700),easing:'ease-in-out'});
+  G.parentNode.querySelectorAll('.dico').forEach(e=>e.remove());
+  if(!parola)return;const b=document.createElement('b');b.className='dico '+che;b.textContent=parola;b.style.left=Math.max(6,G.offsetLeft+G.offsetWidth*.55)+'px';b.style.top=(G.offsetTop-14)+'px';G.parentNode.appendChild(b);setTimeout(()=>b.remove(),ms);
+}
+const reazioneOra=(p,n)=>Date.now()<REAZIONE[p].fino?REAZIONE[p].pose[n&1]:null;
 const vibra=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
 
 /* ---------- la musica: i brani del gioco, uno per prova. Si spegne e il gioco resta uguale ---------- */
@@ -586,7 +785,7 @@ function tastoMusica(){
 }
 function suonoSchermata(v){
   Musica.drop(false);Musica.livello(v==='menu'||v==='p1'?0:v==='finale'?4:1);
-  if(v==='p1'||v==='p2'||v==='p3'){room=BRANI[S.piano];Musica.daCapo();if(acceso){Musica.avvia();Musica.prepara(room)}}
+  if(v==='p1'||v==='p2'||v==='p3'||v==='p4'){room=S.piano===3?BRANO_DIRETTORE:BRANI[v];Musica.daCapo();if(acceso){Musica.avvia();Musica.prepara(room)}}
   if(v==='finale'){if(acceso){Musica.avvia();Musica.prepara(room)}Musica.drop(true)}
   Musica.adesso();
 }
@@ -649,7 +848,7 @@ function p1Giro(t){
     else{P1.festa=Math.min(S.meta,P1.festa+6*m*dt);p1Misura();if(P1.festa>=S.meta)return p1Fine(true)}
   }else{P1.tenuta=0;P1.molti=1}
   if(S.modo==='banco'){
-    if(!P1.giu&&P1.posta&&P1.stato!=='beccato'){P1.festa=Math.min(S.meta,P1.festa+Math.round(P1.posta));scritta($('p1Sala'),'+'+Math.round(P1.posta),$('p1Sala').clientWidth/2,$('p1Sala').clientHeight*.45,'',800);P1.posta=0;Musica.fx('tempo');if(P1.festa>=S.meta){p1Misura();return p1Fine(true)}}
+    if(!P1.giu&&P1.posta&&P1.stato!=='beccato'){P1.festa=Math.min(S.meta,P1.festa+Math.round(P1.posta));reagisci('p1',P1.posta>=30?'gioia':'oh',P1.posta>=30?'Che festa!':'',900);scritta($('p1Sala'),'+'+Math.round(P1.posta),$('p1Sala').clientWidth/2,$('p1Sala').clientHeight*.45,'',800);P1.posta=0;Musica.fx('tempo');if(P1.festa>=S.meta){p1Misura();return p1Fine(true)}}
     p1Misura();
   }
   if(S.modo==='lati')P1.q.forEach((q,i)=>q.classList.toggle('spento',balla&&i%2!==P1.tocco));
@@ -660,7 +859,7 @@ function p1Giro(t){
   const dice=balla?(S.modo==='banco'?'<b>+'+Math.round(P1.posta)+'</b>×'+P1.molti:'<b>×'+P1.molti+'</b>'):P1.stato==='guarda'&&P1.cicli<3?'Fermi tutti…':P1.stato==='distratto'&&P1.cicli>0&&P1.cicli<3?'<b>Via!</b>':'';
   if(dice!==P1.dice){P1.dice=dice;$('p1Dice').innerHTML=dice}
   p1Muovi(balla,passo);
-  posa(G,P1.stato==='sospetto'?POSA.fermo:P1.stato==='guarda'?POSA.guarda:P1.stato==='beccato'?POSA.alt:POSA.noia[Math.floor(P1.ora/.6)&1]);
+  const rz=reazioneOra('p1',passo);posa(G,rz!=null?rz:P1.stato==='sospetto'?POSA.fermo:P1.stato==='guarda'?POSA.guarda:P1.stato==='beccato'?POSA.alt:POSA.noia[Math.floor(P1.ora/.6)&1]);
 }
 // chi balla salta e pende a tempo, le fasce girano
 function p1Muovi(balla,passo){
@@ -675,6 +874,7 @@ function p1Beccato(){
   const perde=S.modo==='banco'?Math.round(P1.posta):Math.min(MULTA,Math.floor(P1.festa));P1.posta=0;Musica.fx('noia');
   P1.richiami++;P1.tenuta=0;P1.molti=1;P1.aiuti=Math.max(P1.aiuti,1);if(S.modo!=='banco')P1.festa-=perde;p1Misura();p1Stato('beccato',1.7);lampade('p1',P1.richiami);vibra(70);
   P1.q.forEach((q,i)=>{q.style.transform='rotate('+[-6,5,4,-5][i]+'deg)'});
+  reagisci('p1','no','',900);
   const s=$('p1Sala');scritta(s,'Beccati!'+(perde?' -'+perde:''),s.clientWidth/2,s.clientHeight/2,'male',1400);
 }
 function p1Molla(){
@@ -682,11 +882,12 @@ function p1Molla(){
   // mollare all'ultimo istante vale un premio
   const filo=(P1.stato==='sospetto'&&P1.fino-P1.ora<=.22)||(P1.stato==='guarda'&&P1.ora<P1.guardaDa+GRAZIA);
   if(P1.stato==='sospetto'&&P1.aiuti>0&&P1.tenuta>.2)P1.aiuti--;
-  if(filo&&P1.tenuta>.3&&S.modo!=='banco'){Sfide.evento('pelo');Musica.fx('tempo');P1.pelo++;P1.festa=Math.min(S.meta-1,P1.festa+8);misura('p1',P1.festa,S.meta);const s=$('p1Sala');scritta(s,'Per un pelo! +8',s.clientWidth/2,s.clientHeight*.5,'',1100)}
+  if(filo&&P1.tenuta>.3&&S.modo!=='banco'){Sfide.evento('pelo');Musica.fx('tempo');P1.pelo++;P1.festa=Math.min(S.meta-1,P1.festa+8);misura('p1',P1.festa,S.meta);reagisci('p1','oh','Uh!',900);const s=$('p1Sala');scritta(s,'Per un pelo! +8',s.clientWidth/2,s.clientHeight*.5,'',1100)}
 }
 function p1Fine(vinta){
   const mia=manche,sec=Math.round(P1.ora-P1.inizio);P1.fine=vinta?'vinta':'chiusa';$('p1Molla').hidden=true;$('p1Dice').textContent='';P1.dice='';
   for(const c of['sospetto','guarda','beccato'])$('p1').classList.remove(c);
+  reagisci('p1',vinta?'gioia':'no',vinta?'Che festa!':'Si chiude!',1600);
   if(vinta)festaSuona();else salaChiusa();
   if(vinta){
     segna('p1','v');Sfide.evento('p1',{richiami:P1.richiami,sec});SALITA.errori=(SALITA.errori||0)+P1.richiami;$('p1').classList.add('festa');P1.balla=true;misura('p1',S.meta,S.meta);$('p1Disco').firstElementChild.textContent='';
@@ -736,7 +937,7 @@ function p2Rimescola(){
 async function p2Apri(){
   const mia=manche;$('p2Esito').hidden=true;P2.blocc=true;
   const scelti=pesca(S.n+(S.modo==='vip'?S.meta:0));P2.tipi=scelti.slice(0,S.n);P2.ospiti=scelti.slice(S.n);
-  await aspetta(caricaTutte(['g2.png','g5.png'].concat(scelti.flatMap(k=>[foto(k,'o'),foto(k,'d')]))));if(mia!==manche)return;
+  await aspetta(caricaTutte(['g2.png','g5.png'].concat(scelti.flatMap(k=>[foto(k,'o'),foto(k,'d'),foto(k,'e')]))));if(mia!==manche)return;
   incontra(scelti);$('p2Griglia').querySelectorAll('.tess,.piastra').forEach(e=>e.remove());
   Object.assign(P2,{usciti:0,inPista:0});
   P2.g=Array.from({length:R2},(_,r)=>Array.from({length:C2},(_,c)=>p2Nuova(p2Tipo(),r,c)));
@@ -745,7 +946,7 @@ async function p2Apri(){
   if(!p2Trova())p2Rimescola();
   Object.assign(P2,{catena:[],blocc:false,dito:null,mosse:S.mosse,festa:0,fine:null,giocate:0,riposo:0});
   p2Misure();p2Stato();p2Dice(S.modo==='piste'?'Accendi tutte le caselle.':S.modo==='vip'?'Fai ballare i quadri sotto di loro.':'Più è lungo, più vale.');$('p2Guardia').style.setProperty('--foglio','url(g'+(S.piano===3?5:2)+'.png)');posa($('p2Guardia'),POSA.noia[0]);segna('p2','g');
-  P2.blocc=true;presenta('p2',()=>{P2.blocc=false;if(S.nome==='1-1')setTimeout(()=>{if(mia===manche&&!P2.giocate&&P2.dito==null)p2Aiuto(true)},900)});
+  P2.blocc=true;presenta('p2',()=>{P2.blocc=false;if(S.primo)setTimeout(()=>{if(mia===manche&&!P2.giocate&&P2.dito==null)p2Aiuto(true)},900)});
 }
 const p2Dice=t=>{$('p2Dice').textContent=t};
 function p2Stato(){misura('p2',P2.festa,S.meta);$('p2Misura').querySelector('small').textContent=S.modo==='piste'?'di '+S.meta+' caselle':S.modo==='vip'?'di '+S.meta+' ospiti':'di '+S.meta+' festa';Musica.livello(1+Math.floor(Math.min(1,P2.festa/S.meta)*3));const m=$('p2Mosse');m.firstElementChild.textContent=P2.mosse;m.lastElementChild.textContent=P2.mosse===1?'mossa':'mosse';m.classList.toggle('poche',P2.mosse<=3)}
@@ -791,14 +992,23 @@ function p2Cade(){
   }
   void $('p2Griglia').offsetWidth;p2Tutte().forEach(t=>p2Posa(t,t.r));
 }
+// da cinque in su il quadro Disco si prende la sala per un momento, grande e a tempo
+async function p2Vetrina(k,n){
+  const mia=manche,v=document.createElement('div');v.className='vetrina';v.innerHTML='<img alt="'+NOMI[k]+'" src="'+foto(k,'d')+'"><b>Trenino da '+n+'!</b>';$('p2Sala').appendChild(v);
+  const I=v.firstChild;let i=0;const giro=fermo.matches?0:setInterval(()=>{I.src=foto(k,++i&1?'e':'d')},60000/Musica.BPM[room]);
+  if(!fermo.matches){const a=$('p2');coriandoli(a,26,COLORI[k],a.clientWidth/2,a.clientHeight*.42,a.clientWidth*.5)}
+  await pausa(1700);clearInterval(giro);v.remove();
+}
 async function p2Chiudi(){
   const cat=P2.catena,mia=manche;P2.catena=[];p2Filo();
-  if(cat.length<3){cat.forEach(t=>t.el.classList.remove('su'));if(cat.length===2)p2Dice('Ne servono almeno tre.');p2Riposo();return}
+  if(cat.length<3){cat.forEach(t=>t.el.classList.remove('su'));if(cat.length===2){p2Dice('Ne servono almeno tre.');reagisci('p2','no','Solo due?',900)}p2Riposo();return}
   P2.blocc=true;P2.mosse--;P2.giocate++;p2Stato();
   Album.segna(cat[0].k);Sfide.evento('treno',cat.length);
   const k=cat[0].k,tutti=cat.length>=LUNGO?p2Tutte().filter(t=>t.k===k&&!cat.includes(t)):[],presi=punti2(cat.length)+tutti.length;
   if(tutti.length)Musica.fx('evolvi');else Musica.fx('carta','red');
+  if(cat.length>=LUNGO)reagisci('p2','gioia','',2400);else if(cat.length>=5)reagisci('p2','gioia','',2200);else if(cat.length===4)reagisci('p2','oh','Oh!',900);
   await aTempo(2);if(mia!==manche)return;
+  if(cat.length>=5){await p2Vetrina(k,cat.length);if(mia!==manche)return}
   const u=cat[cat.length-1].el.getBoundingClientRect(),a=$('p2').getBoundingClientRect(),ux=Math.max(70,Math.min(a.width-70,u.left-a.left+u.width/2)),uy=u.top-a.top+u.height/2;
   for(const t of cat){p2Via(t);await pausa(fermo.matches?0:15000/Musica.BPM[room]);if(mia!==manche)return}
   if(tutti.length){
@@ -822,6 +1032,7 @@ async function p2Chiudi(){
   if(P2.festa>=S.meta)return p2Fine(true);
   if(P2.mosse<=0)return p2Fine(false);
   if(!p2Trova()){p2Dice('Nessun trenino: rimescolo.');p2Rimescola();await pausa(450);if(mia!==manche)return}
+  if(P2.mosse===3)reagisci('p2','oh','Ancora tre!',1200);
   P2.blocc=false;p2Riposo();
 }
 // dopo un po' che nessuno tocca, un dito mostra un trenino possibile
@@ -834,7 +1045,7 @@ function p2Aiuto(si){
   P2.cenno=d.animate([{transform:p[0]+' scale(1.3)',opacity:0},{transform:p[0],opacity:1,offset:.15},{transform:p[1],opacity:1,offset:.45},{transform:p[2],opacity:1,offset:.75},{transform:p[2]+' scale(1.3)',opacity:0}],{duration:1900,iterations:Infinity});
 }
 function p2Fine(vinta){
-  const mia=manche;P2.fine=vinta?'vinta':'persa';P2.blocc=true;clearTimeout(P2.riposo);
+  const mia=manche;P2.fine=vinta?'vinta':'persa';P2.blocc=true;clearTimeout(P2.riposo);reagisci('p2',vinta?'gioia':'no',vinta?'Che festa!':'Si chiude!',1600);
   if(vinta)festaSuona();else salaChiusa();
   if(vinta){
     segna('p2','v');Sfide.evento('p2',P2.mosse);const a=$('p2');p2Tutte().forEach((t,i)=>setTimeout(()=>{if(mia===manche)t.el.classList.add('su')},(t.r+t.c)*70));
@@ -849,6 +1060,8 @@ function p2Fine(vinta){
    Secondo giro: la lista si copre e si puo' sbirciare due volte. Tre sbagli e la sala chiude. */
 const P3={prossimi:null,pronto:null,blocc:true};
 const SPUNTA='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l5 5L20 7"/></svg>';
+// il particolare del Dettaglio, scelto a mano: background-position in % con la lente al 340%
+const PARTICOLARE={"gioconda":[44,94],"orecchino":[85,50],"lattaia":[12,73],"bacio":[43,36],"ninfee":[22,40],"vertumno":[17,80],"girasoli":[39,89],"meninas":[37,86],"ermellino":[50,42],"viandante":[50,76],"notte":[60,100],"onda":[40,9],"goulue":[32,36],"cigno":[57,13],"urlo":[57,5],"ronda":[60,90],"adamo":[59,33],"autoritratto":[44,59],"pioggia":[73,45],"jatte":[91,9],"sorelle":[78,72],"attore":[6,51],"danza":[36,43],"manuel":[44,37],"ippo":[33,44]};
 function p3Prepara(){
   const file=['g3.png','g5.png'];P3.prossimi=null;P3.scelti=[];
   if(S.giri){
@@ -858,7 +1071,7 @@ function p3Prepara(){
   }else{
     P3.scelti=mischia(pesca(S.domande||S.coppie));
     if(S.modo==='coppie')file.push(...P3.scelti.flatMap(k=>[foto(k,'o'),foto(k,'d')]));
-    else{P3.domande=P3.scelti.map(k=>({k,scelte:mischia([k].concat(pesca(12,[k]).sort(()=>Math.random()-.5).slice(0,2))),x:30+Math.random()*40,y:25+Math.random()*40}));
+    else{P3.domande=P3.scelti.map(k=>({k,scelte:mischia([k].concat(pesca(12,[k]).sort(()=>Math.random()-.5).slice(0,2))),x:PARTICOLARE[k][0],y:PARTICOLARE[k][1]}));
       file.push(...P3.domande.flatMap(d=>['v-'+d.k+'.webp'].concat(d.scelte.map(k=>foto(k,'d')))))}
   }
   P3.pronto=caricaTutte(file);
@@ -867,7 +1080,7 @@ const CARTA=$('p3Carta');
 function p3Misure(){
   const s=$('p3Soglia'),W=s.clientWidth,H=s.clientHeight,cw=Math.max(90,Math.floor(Math.min(W*.6,(H-26)*.75))),ch=cw*4/3;
   P3.geo={W,H,cw,x:(W-cw)/2,y:Math.max(8,(H-ch)/2),soglia:Math.min(80,W*.2)};CARTA.style.setProperty('--cw',cw+'px');
-  const L=$('p3Lista');L.style.setProperty('--vw',Math.max(38,Math.min(58,Math.floor((L.clientWidth-16-8*4)/5)))+'px');
+  const L=$('p3Lista'),n=S.giri?Math.max(...S.giri.map(g=>g.inv)):4;L.style.setProperty('--vw',Math.max(30,Math.min(58,Math.floor((L.clientWidth-16-8*(n-1))/n)))+'px');
   if(!CARTA.hidden&&!P3.blocc)p3Posa(0);
 }
 // dx = di quanto e' spostata dal suo posto; ms = millisecondi per arrivarci (0 = subito)
@@ -890,7 +1103,7 @@ function p3Domanda(){
   A.className='dettaglio';A.innerHTML='<div class="lente" style="background-image:url(v-'+d.k+'.webp);background-position:'+d.x+'% '+d.y+'%" role="img" aria-label="Particolare di un quadro"></div><div class="scelte3">'+d.scelte.map(k=>'<button data-k="'+k+'" aria-label="'+NOMI[k]+'"><img src="'+foto(k,'d')+'" alt="" draggable="false"></button>').join('')+'</div>';
   A.querySelectorAll('button').forEach(b=>b.onclick=()=>{
     if(P3.blocc||mia!==manche)return;P3.blocc=true;const giusto=b.dataset.k===d.k;
-    A.querySelector('[data-k="'+d.k+'"]').classList.add('si');
+    A.querySelector('[data-k="'+d.k+'"]').classList.add('si');reagisci('p3',giusto?'gioia':'no',giusto?'Esatto!':'Eh no!',1000);
     if(giusto){P3.giuste++;Musica.fx('evolvi');Album.segna(d.k)}else{P3.richiami++;lampade('p3',P3.richiami);vibra(60);Musica.fx('noia');b.classList.add('no')}
     $('p3Dice').textContent=(giusto?'Sì! ':'Era ')+NOMI[d.k]+'.';
     setTimeout(()=>{if(mia!==manche)return;P3.i++;if(P3.richiami>=3)return p3Fine(false);P3.i<P3.domande.length?p3Domanda():p3Fine(true)},giusto?900:1500);
@@ -906,8 +1119,8 @@ function p3Coppie(){
   A.querySelectorAll('button').forEach(b=>b.onclick=()=>{
     if(P3.blocc||mia!==manche||su.includes(b)||b.classList.contains('si'))return;b.classList.add('su');su.push(b);Musica.fx('passo',su.length);if(su.length<2)return;
     const[x,y]=su;su=[];P3.viste++;
-    if(x.dataset.k===y.dataset.k){x.classList.add('si');y.classList.add('si');P3.giuste++;Album.segna(x.dataset.k);Musica.fx('evolvi');if(++fatte===S.coppie){P3.blocc=true;setTimeout(()=>{if(mia===manche)p3Fine(true)},600)}return}
-    P3.blocc=true;sbagli++;P3.richiami=sbagli;conta();Musica.fx('noia');vibra(40);
+    if(x.dataset.k===y.dataset.k){x.classList.add('si');y.classList.add('si');reagisci('p3','gioia','Coppia!',900);P3.giuste++;Album.segna(x.dataset.k);Musica.fx('evolvi');if(++fatte===S.coppie){P3.blocc=true;setTimeout(()=>{if(mia===manche)p3Fine(true)},600)}return}
+    P3.blocc=true;reagisci('p3','no','No!',800);sbagli++;P3.richiami=sbagli;conta();Musica.fx('noia');vibra(40);
     setTimeout(()=>{if(mia!==manche)return;x.classList.remove('su');y.classList.remove('su');if(sbagli>S.errori)return p3Fine(false);P3.blocc=false},900);
   });
 }
@@ -940,12 +1153,13 @@ function p3Carta(){
 }
 function p3Decidi(destra,dx){
   if(S.modo||P3.blocc||P3.fine||vista!=='p3')return;const c=P3.coda[P3.i],mia=manche;if(!c)return;
-  if(!P3.gesto&&S.nome==='3-1'&&destra!==c.inv){ // la prima carta insegna la mossa: si accetta solo quella giusta
+  if(!P3.gesto&&S.primo&&destra!==c.inv){ // la prima carta insegna la mossa: si accetta solo quella giusta
     p3Posa(0,150);CARTA.classList.remove('dondola');void CARTA.offsetWidth;CARTA.classList.add('dondola');$('p3Dice').textContent='Guarda la lista: lui c’è. A destra.';return}
   P3.blocc=true;P3.gesto++;P3.viste++;$('p3Dice').textContent='';
   const g=P3.geo,poi=(ms,f)=>setTimeout(()=>{if(mia===manche)f()},ms),via=verso=>{p3Posa(verso*g.W,240);CARTA.style.opacity=0};
   const giusto=destra===c.inv,a=$('p3').getBoundingClientRect(),q=$('p3Soglia').getBoundingClientRect(),cx=q.left-a.left+g.W/2,cy=q.top-a.top+g.y+g.cw*2/3;
   if(giusto)P3.giuste++;else{P3.richiami++;lampade('p3',P3.richiami);vibra(60)}
+  reagisci('p3',giusto?(destra?'gioia':'oh'):'no',giusto?(destra?'Prego!':''):destra?'Ma chi è?':'Era in lista!',900);
   if(!giusto)Musica.fx('noia');else if(destra)Musica.fx('evolvi');else Musica.fx('carta','blue');
   Musica.livello(Math.min(4,1+Math.floor(P3.giuste/4)));
   if(destra&&c.inv){
@@ -977,10 +1191,10 @@ function p3Avanti(){
   }else p3Fine(true);
 }
 function p3Fine(vinta){
-  const mia=manche;P3.fine=vinta?'vinta':'chiusa';P3.blocc=true;CARTA.hidden=true;
+  const mia=manche;P3.fine=vinta?'vinta':'chiusa';P3.blocc=true;CARTA.hidden=true;reagisci('p3',vinta?'gioia':'no',vinta?'Che festa!':'Si chiude!',1600);
   if(vinta)festaSuona();else salaChiusa();
   if(vinta){
-    segna('p3','v');Sfide.evento('p3',{richiami:P3.richiami,sbirciate:S.giri?2-P3.sbirci:1});SALITA.errori=(SALITA.errori||0)+P3.richiami;if(SALITA.n===FINE-1)Sfide.evento('cima',SALITA.errori);const a=$('p3');coriandoli(a,60,FESTA.concat('#fff0d2'),a.clientWidth/2,a.clientHeight*.4,a.clientWidth*.62);
+    segna('p3','v');Sfide.evento('p3',{richiami:P3.richiami,sbirciate:S.giri?2-P3.sbirci:1});SALITA.errori=(SALITA.errori||0)+P3.richiami;const a=$('p3');coriandoli(a,60,FESTA.concat('#fff0d2'),a.clientWidth/2,a.clientHeight*.4,a.clientWidth*.62);
     salaFatta(S.giri?P3.giri.flatMap(g=>g.lista):P3.scelti,S.modo==='coppie'?'Tutte le coppie ritrovate'+(P3.richiami?'.':' senza un errore.'):P3.giuste+' risposte giuste su '+P3.viste+(P3.richiami?'.':', nemmeno un imbucato.'),1500);
   }else salaPersa(S.modo==='coppie'?'Troppe coppie sbagliate.':'Tre sbagli alla porta.',500);
 }
@@ -996,6 +1210,121 @@ CARTA.onpointerup=CARTA.onpointercancel=e=>{
 $('p3Entra').onclick=()=>p3Decidi(true);$('p3Fuori').onclick=()=>p3Decidi(false);
 addEventListener('keydown',e=>{if(vista!=='p3')return;if(e.key==='ArrowRight')p3Decidi(true);else if(e.key==='ArrowLeft')p3Decidi(false)});
 
+/* ---------- Il Direttore: lui spegne, tu riaccendi ----------
+   Una parete di dodici quadri che ballano. Il Direttore passa con la torcia lungo una fila o una colonna:
+   la luce salta da un quadro al successivo e chi ci finisce dentro torna di giorno.
+   Si tocca un quadro di giorno per riaccenderlo; toccare quello nella luce vale un richiamo, al terzo la sala chiude.
+   Si vince quando ballano tutti e dodici insieme, si perde anche quando finiscono i giri. */
+const P4={vivo:false,q:[],fine:null},R4=4,C4=3;
+const FRECCIA='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7"/></svg>';
+const p4Accesi=()=>P4.q.filter(x=>x.on).length;
+const p4Linea=(t,i)=>({t,i,q:t==='r'?[0,1,2].map(c=>i*C4+c):[0,1,2,3].map(r=>r*C4+i)});
+const p4Tutta=()=>({t:'tutta',i:0,q:[0,1,2,5,4,3,6,7,8,11,10,9]}); // il giro d'apertura: tutta la parete, a serpentina
+// una linea a caso fra quelle dove ballano almeno due quadri (se non ce ne sono, la piu' piena), mai la stessa di prima;
+// in verticale solo quando la parete e' quasi piena
+function p4Scegli(){
+  const n=p4Accesi(),u=P4.linea,piena=l=>l.q.filter(i=>P4.q[i].on).length/l.q.length;
+  const tutte=[0,1,2,3].map(i=>p4Linea('r',i)).concat(n>=S.colonne?[0,1,2].map(i=>p4Linea('c',i)):[]);
+  const L=mischia(tutte.filter(l=>!(u&&u.t===l.t&&u.i===l.i)));
+  return L.find(l=>piena(l)*l.q.length>=2)||L.sort((a,b)=>piena(b)-piena(a))[0];
+}
+function p4Misure(){
+  const s=$('p4Sala'),W=s.clientWidth-76,H=s.clientHeight-72,gap=H<420?8:11,qw=Math.max(40,Math.floor(Math.min((W-gap*2)/C4,((H-gap*3)/R4)*.75,124)));
+  $('p4Parete').style.setProperty('--qw',qw+'px');$('p4Parete').style.setProperty('--gap',gap+'px');P4.qw=qw;P4.gap=gap;if(P4.linea&&P4.fase!=='attesa')p4Segna(true);
+}
+async function p4Apri(){
+  const mia=manche;P4.vivo=false;$('p4Esito').hidden=true;
+  const ks=pesca(R4*C4);await aspetta(caricaTutte(['g5.png'].concat(ks.flatMap(k=>[foto(k,'o'),foto(k,'d'),foto(k,'e')]))));if(mia!==manche)return;
+  incontra(ks);
+  $('p4Parete').innerHTML=ks.map((k,i)=>'<button class="quadro on" data-i="'+i+'"><img class="o" src="'+foto(k,'o')+'" alt="" draggable="false"><img class="d" src="'+foto(k,'d')+'" alt="" draggable="false"><img class="e" src="'+foto(k,'e')+'" alt="" draggable="false"></button>').join('')+'<i id="p4Linea" hidden></i><i id="p4Torcia" hidden>'+FRECCIA+'</i>';
+  const el=[...$('p4Parete').querySelectorAll('.quadro')];
+  Object.assign(P4,{vivo:true,ks,q:ks.map((k,i)=>({k,el:el[i],on:true,luce:false,daLuce:0})),fase:'cartello',ora:0,fino:0,linea:null,passo:-1,
+    coda:[p4Tutta()],prova:false,giri:S.giri,richiami:0,riaccesi:0,toccato:false,aperta:false,fine:null,t:performance.now()});
+  P4.q.forEach(p4Veste);p4Misure();p4Stato();lampade('p4',0);posa($('p4Guardia'),POSA.fermo);p4Dice('');segna('p4','g');
+  presenta('p4',()=>{P4.fase='attesa';P4.fino=P4.ora+.8;p4Dice('Guarda: lui spegne.')});
+  requestAnimationFrame(p4Giro);
+}
+const p4Dice=t=>{$('p4Dice').textContent=t};
+function p4Veste(x){
+  x.el.classList.toggle('on',x.on);x.el.classList.toggle('luce',x.luce);
+  x.el.setAttribute('aria-label',NOMI[x.k]+(x.luce?': nella luce, non toccare':x.on?': balla':': di giorno, tocca per riaccendere'));
+}
+function p4Stato(){
+  const n=p4Accesi(),m=$('p4Misura'),g=$('p4Giri');m.firstElementChild.style.width=n/12*100+'%';m.querySelector('span').textContent=n;m.setAttribute('aria-label','Ballano '+n+' quadri su 12');
+  g.firstElementChild.textContent=P4.giri;g.lastElementChild.textContent=P4.giri===1?'giro':'giri';g.classList.toggle('poche',P4.giri<=3);g.setAttribute('aria-label','Giri del Direttore rimasti: '+P4.giri);
+  if(!P4.fine)Musica.livello(1+Math.floor(n/12*3));
+}
+// il segno sul bordo da cui entra e il tratteggio sulla linea che sta per attraversare
+function p4Segna(si){
+  const L=$('p4Linea'),T=$('p4Torcia');L.hidden=T.hidden=!si;if(!si)return;
+  const l=P4.linea,tutta=l.t==='tutta',a=P4.q[l.q[0]].el,b=P4.q[tutta?11:l.q[l.q.length-1]].el,x0=Math.min(a.offsetLeft,b.offsetLeft),y0=Math.min(a.offsetTop,b.offsetTop),x1=Math.max(a.offsetLeft,b.offsetLeft)+a.offsetWidth,y1=Math.max(a.offsetTop,b.offsetTop)+a.offsetHeight;
+  Object.assign(L.style,{left:x0-7+'px',top:y0-7+'px',width:x1-x0+14+'px',height:y1-y0+14+'px'});
+  const cx=a.offsetLeft+a.offsetWidth/2,cy=a.offsetTop+a.offsetHeight/2,dx=tutta?1:Math.sign(b.offsetLeft-a.offsetLeft),dy=tutta?0:Math.sign(b.offsetTop-a.offsetTop);
+  T.style.left=cx-dx*(a.offsetWidth/2+16)+'px';T.style.top=cy-dy*(a.offsetHeight/2+16)+'px';T.firstChild.style.transform='rotate('+(dx>0?0:dx<0?180:dy>0?90:-90)+'deg)';
+  T.classList.toggle('pulsa',P4.fase==='annuncio');
+}
+function p4Giro(t){
+  if(!P4.vivo||vista!=='p4')return;requestAnimationFrame(p4Giro);
+  const dt=Math.min(.05,Math.max(0,(t-P4.t)/1000));P4.t=t;if(document.hidden||P4.prova||!$('p4Esito').hidden)return; // fermo anche davanti a “Vuoi uscire?”
+  p4Avanza(dt);
+}
+function p4Avanza(dt){
+  if(!P4.vivo||P4.fine||P4.fase==='cartello')return;P4.ora+=dt;if(P4.ora<P4.fino)return;
+  if(P4.fase==='attesa'){
+    if(!P4.giri)return p4Fine(false); // l'ultima pausa e' finita
+    // piu' la parete e' piena, piu' va svelto
+    const primo=P4.coda.length>0,f=primo?0:Math.max(0,Math.min(1,(p4Accesi()-S.svelto[0])/(S.svelto[1]-S.svelto[0])));
+    P4.linea=primo?P4.coda.shift():p4Scegli();if(!primo&&Math.random()<.5)P4.linea.q.reverse();
+    P4.primo=primo;P4.sosta=primo?S.apre:S.sosta[0]+(S.sosta[1]-S.sosta[0])*f;P4.riposo=S.pausa[0]+(S.pausa[1]-S.pausa[0])*f;
+    P4.fase='annuncio';P4.fino=P4.ora+(primo?.35:S.annuncio);P4.passo=-1;p4Segna(true);Musica.fx('occhio');posa($('p4Guardia'),POSA.guarda);
+    if(!primo&&P4.giri===1)p4Dice('Ultimo giro!');
+    return;
+  }
+  // la luce salta al quadro dopo
+  const l=P4.linea;P4.fase='passa';$('p4Torcia').classList.remove('pulsa');
+  if(P4.passo>=0){const v=P4.q[l.q[P4.passo]];v.luce=false;p4Veste(v)}
+  if(++P4.passo<l.q.length){
+    const x=P4.q[l.q[P4.passo]];x.luce=true;x.daLuce=P4.ora;if(x.on){x.on=false;Musica.fx('carta','blue')}p4Veste(x);p4Stato();P4.fino=P4.ora+P4.sosta;return;
+  }
+  p4Segna(false);P4.fase='attesa';if(!P4.primo)P4.giri--;p4Stato();
+  P4.fino=P4.ora+P4.riposo;P4.aperta=true;
+  if(P4.primo)p4Dice('Tocca i quadri spenti.');
+  else if(!P4.primo)p4Dice(!P4.giri?'Adesso o mai più!':P4.giri===3?'Ancora tre giri.':'');
+}
+function p4Tocca(i){
+  if(!P4.vivo||P4.fine||!P4.aperta||vista!=='p4'||!$('p4Esito').hidden)return;const x=P4.q[i];if(!x)return; // finche' lui non ha finito il primo giro si guarda e basta
+  if(x.luce){
+    if(P4.ora-x.daLuce<S.grazia)return; // la luce e' appena arrivata: il tocco non conta
+    P4.richiami++;lampade('p4',P4.richiami);vibra(60);Musica.fx('noia');reagisci('p4','no','Lì no!',900);
+    x.el.classList.remove('sbaglio');void x.el.offsetWidth;x.el.classList.add('sbaglio');
+    const s=$('p4Sala');scritta(s,'Nella luce no!',s.clientWidth/2,s.clientHeight/2,'male',1000);
+    if(P4.richiami>=3)p4Fine(false);
+    return;
+  }
+  if(x.on)return;
+  x.on=true;P4.riaccesi++;Album.segna(x.k);Musica.fx('passo',p4Accesi()-1);p4Veste(x);p4Stato();
+  if(!P4.toccato){P4.toccato=true;p4Dice('')}
+  if(p4Accesi()===R4*C4)p4Fine(true);
+}
+$('p4Parete').addEventListener('pointerdown',e=>{const b=e.target.closest('.quadro');if(!b)return;e.preventDefault();p4Tocca(+b.dataset.i)});
+$('p4Parete').addEventListener('click',e=>{const b=e.target.closest('.quadro');if(b&&!e.detail)p4Tocca(+b.dataset.i)}); // tastiera
+// a ogni battito chi e' acceso cambia passo; il Direttore guarda, si arrabbia o balla
+function p4Batti(n){
+  if(!P4.vivo)return;
+  if(!fermo.matches)P4.q.forEach((x,i)=>x.el.classList.toggle('b',!!((n+i+(i/C4|0))&1)));
+  const rz=reazioneOra('p4',n);posa($('p4Guardia'),rz!=null?rz:P4.fine==='vinta'?POSA.ballo[n&1]:P4.fine?POSA.alt:P4.fase==='annuncio'||P4.fase==='passa'?POSA.guarda:POSA.fermo);
+}
+function p4Fine(vinta){
+  const n=p4Accesi();P4.fine=vinta?'vinta':'chiusa';p4Segna(false);P4.q.forEach(x=>{if(x.luce){x.luce=false;p4Veste(x)}});p4Dice('');
+  reagisci('p4',vinta?'gioia':'no',vinta?'Che festa!':'Si chiude!',1600);
+  if(vinta){
+    festaSuona();segna('p4','v');SALITA.errori=(SALITA.errori||0)+P4.richiami;Sfide.evento('cima',SALITA.errori);
+    const s=$('p4Sala'),a=$('p4');coriandoli(a,70,FESTA.concat('#fff0d2'),a.clientWidth/2,a.clientHeight*.4,a.clientWidth*.66);
+    scritta(s,'Ballano tutti!',s.clientWidth/2,s.clientHeight/2,'',1900);
+    salaFatta(P4.ks,'Dodici quadri in pista'+(P4.giri?' con '+(P4.giri===1?'un giro':P4.giri+' giri')+' d’anticipo':' proprio all’ultimo giro')+(P4.richiami?' e '+(P4.richiami===1?'un richiamo':P4.richiami+' richiami'):', senza un richiamo')+'.',2300);
+  }else{salaChiusa();salaPersa(P4.richiami>=3?'Tre richiami.':'Giri finiti: ballavano '+n+' quadri su 12.',500)}
+}
+
 /* ---------- il tempo: un solo battito per tutto il gioco. Segue il brano; da muto tiene lo stesso passo ---------- */
 const Tempo={b:0,prima:performance.now(),ultimo:0,scena:null,
   giro(t){requestAnimationFrame(Tempo.giro);const dt=Math.min(.1,Math.max(0,(t-Tempo.prima)/1000));Tempo.prima=Math.max(t,Tempo.prima);
@@ -1007,8 +1336,9 @@ const aTempo=parti=>pausa(Tempo.manca(parti));
 // a ogni battito: guardasala, quadri gia' in pista e la scena aperta si muovono insieme
 function battuta(n){
   $('app').classList.toggle('batte',!!(n&1));
-  if(vista==='p2'){const G=$('p2Guardia');posa(G,P2.fine==='vinta'?POSA.ballo[n&1]:P2.festa>=S.meta*.5?(P2.blocc&&!P2.fine?POSA.ballo[n&1]:POSA.fermo):P2.blocc&&!P2.fine&&P2.giocate?POSA.fermo:POSA.noia[(n>>1)&1])}
-  if(vista==='p3'){const G=$('p3Guardia'),ora=Date.now();posa(G,P3.fine==='vinta'||ora<P3.ballo?POSA.ballo[n&1]:ora<P3.alt||P3.fine==='chiusa'?POSA.alt:POSA.fermo)}
+  if(vista==='p2'){const G=$('p2Guardia'),rz=reazioneOra('p2',n);posa(G,rz!=null?rz:P2.fine==='vinta'?POSA.ballo[n&1]:P2.festa>=S.meta*.5?(P2.blocc&&!P2.fine?POSA.ballo[n&1]:POSA.fermo):P2.blocc&&!P2.fine&&P2.giocate?POSA.fermo:POSA.noia[(n>>1)&1])}
+  if(vista==='p3'){const G=$('p3Guardia'),ora=Date.now(),rz=reazioneOra('p3',n);posa(G,rz!=null?rz:P3.fine==='vinta'||ora<P3.ballo?POSA.ballo[n&1]:ora<P3.alt||P3.fine==='chiusa'?POSA.alt:POSA.fermo)}
+  if(vista==='p4')p4Batti(n);
   if(Tempo.scena)Tempo.scena(n);
 }
 
@@ -1069,7 +1399,7 @@ function albumApri(){
 /* ---------- condividere dove si e' arrivati ----------
    Un'immagine disegnata al momento. Dove il telefono sa condividere si apre il suo menu, altrove si copia il testo. */
 const SITO='https://lucasalici.github.io/pinacodisco/';
-let arrivo=0,meglio=leggiCosa('pinacodisco-meglio2',0),pronta=null,quale=0;
+let arrivo=0,meglio=(m=>m!=null?m:(v=>v>=12?FINE:Math.min(v,9))(leggiCosa('pinacodisco-meglio2',0)))(leggiCosa('pinacodisco-meglio3',null)),pronta=null,quale=0;
 const fatte=n=>n>=FINE?10:Math.min(n,9);
 const frase=n=>n>=FINE?'La mia pinacoteca è una discoteca!':n>=9?'Mi manca solo il Direttore':n?'Ho fatto ballare '+n+(n===1?' sala':' sale')+' su 10':'Il guardasala mi ha chiuso fuori in 1-1';
 async function cartolina(n){
@@ -1112,13 +1442,15 @@ async function condividi(b){
 
 /* ---------- le schermate ---------- */
 let vista='menu',manche=0; // manche cambia a ogni cambio di schermata: le attese vecchie si fermano da sole
-const APRI={p1:p1Apri,p2:p2Apri,p3:p3Apri,storia:storiaApri,finale:finaleApri,album:albumApri};
+const APRI={p1:p1Apri,p2:p2Apri,p3:p3Apri,p4:p4Apri,storia:storiaApri,finale:finaleApri,album:albumApri};
 function mostra(v){
-  manche++;vista=v;visti=new Set();if(SALE[SALITA.n]&&SALE[SALITA.n].v===v)S=SALE[SALITA.n];dita.clear();P1.giu=false;P1.vivo=false;clearTimeout(P2.riposo);if(P2.cenno){P2.cenno.cancel();P2.cenno=null}
+  manche++;vista=v;visti=new Set();if(SALE[SALITA.n]&&SALE[SALITA.n].v===v)S=SALE[SALITA.n];dita.clear();P1.giu=false;P1.vivo=false;P4.vivo=false;clearTimeout(P2.riposo);if(P2.cenno){P2.cenno.cancel();P2.cenno=null}$('p2Dito').hidden=true;
+  document.querySelectorAll('.vetrina,.dico').forEach(e=>e.remove());for(const p in REAZIONE)REAZIONE[p]={fino:0};
   fermaScena();
   for(const e of document.querySelectorAll('.esito')){e.hidden=true;e.className='esito';e.innerHTML=''}
   for(const s of document.querySelectorAll('.vista'))s.hidden=s.id!==v;$('carico').hidden=true;
   suonoSchermata(v);
+  cartaHome(false);
   if(v==='menu')conti();else APRI[v]();
 }
 addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('li[data-sali]')){e.preventDefault();sali()}});
@@ -1138,11 +1470,11 @@ document.addEventListener('click',e=>{
   const q=c('[data-quadro]');if(q){coda={k:[q.dataset.quadro],i:0,poi:'finale'};return mostra('storia')}
   if(c('[data-menu]'))mostra('menu');
 });
-new ResizeObserver(()=>{if(vista==='p1')p1Misure();if(vista==='p2'&&P2.g.length)p2Misure();if(vista==='p3'&&P3.giri&&!S.modo)p3Misure()}).observe($('app'));
+new ResizeObserver(()=>{if(vista==='p1')p1Misure();if(vista==='p2'&&P2.g.length)p2Misure();if(vista==='p3'&&P3.giri&&!S.modo)p3Misure();if(vista==='p4'&&P4.q.length)p4Misure()}).observe($('app'));
 // le immagini arrivano in ordine: prima la prova 1, poi la 2, poi la 3
 requestAnimationFrame(Tempo.giro);
 p1Prepara();
-P1.pronto.then(()=>{if(acceso)Musica.prepara(BRANI[0])});
+P1.pronto.then(()=>{if(acceso)Musica.prepara(BRANI[SALE[0].v])});
 // dopo un aggiornamento della pagina si torna alla mappa, con i piani gia' superati
 const avvio=()=>mostra('menu');
 window.claude?.hot?.ready?window.claude.hot.ready(avvio):avvio();

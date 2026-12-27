@@ -10,15 +10,23 @@ C'è una pinacoteca ribelle che vuole diventare una discoteca e far festa. Servo
 
 ## Come si gioca
 
-Nove sale su tre piani e poi il Direttore, tutto con un dito.
+Nove sale su tre piani e poi il Direttore, tutto con un dito. Ogni piano ha tre giochi: Disco, Trenino e lista.
 
-1. **Trenino** (1-1, 1-2, 1-3). Unisci col dito tre o più quadri uguali. Prima riempi la festa, poi accendi tutta la pista, poi fai scendere fino in fondo tre ospiti d’onore.
-2. **Un, due, tre, Disco!** (2-1, 2-2, 2-3). Tieni premuto per far ballare i quadri e molla quando il guardasala si gira. Poi guarda un lato alla volta, poi la festa conta solo se molli in tempo.
-3. **Sei in lista?** (3-1, 3-2, 3-3). Prima decidi chi entra, poi riconosci un quadro da un particolare, poi ritrovi le coppie di giorno e di notte.
+- **Un, due, tre, Disco!** Tieni premuto per far ballare i quadri e molla quando il guardasala si gira.
+- **Trenino.** Unisci col dito tre o più quadri uguali.
+- **Sei in lista?** Decidi chi entra, riconosci un quadro da un particolare, ritrova le coppie di giorno e di notte.
 
-Ogni sala pesca fra i quadri che hai incontrato meno.
+| Piano | Sale |
+|---|---|
+| 1. Al tramonto | Disco, Trenino, lista |
+| 2. Di sera | Disco a lati, Trenino con le caselle, particolare |
+| 3. A notte fonda | Disco con otto sguardi, ospiti d’onore, coppie |
 
-**Il Direttore** mette in fila le tre prove, più difficili e senza pause. Se perdi, ricominci dalla prima sala del piano. Se arrivi in fondo, la pinacoteca diventa una discoteca.
+Ogni sala pesca fra i quadri che hai incontrato meno. Prima di entrare, un disegno animato mostra il gesto da fare. Ogni sala superata vale da uno a tre dischi, secondo le mosse avanzate, i richiami o gli errori.
+
+**Il Direttore** ha una prova sola: lui spegne, tu riaccendi. Dodici quadri ballano sulla stessa parete, lui passa con la torcia e chi finisce nella luce torna di giorno. Tocchi i quadri spenti per riaccenderli, mai quello nella luce: al terzo richiamo la sala chiude, e chiude anche dopo dodici giri. Vinci quando ballano tutti e dodici insieme, e la pinacoteca diventa una discoteca.
+
+Se perdi in una sala, la riprovi; se perdi di nuovo, ricominci dalla prima sala del piano. Dal Direttore rifai solo la sua prova.
 
 Ogni quadro che fai ballare finisce nell’album: toccandolo si legge la sua storia. Ci sono dodici sfide da vincere una alla volta e un tasto per condividere la sala a cui sei arrivato. Album, sfide e progressi restano nel telefono.
 

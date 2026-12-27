@@ -18,16 +18,16 @@ Guidi la Gioconda trascinando il dito. Ogni quadro che tocchi diventa Disco e si
 
 ### I piani
 
-Nove sale su tre piani e poi il Direttore, tutto con un dito. Ogni piano ha tre giochi: Disco, Trenino e lista.
+Nove sale su tre piani e poi il Direttore, tutto con un dito. Ogni piano ha tre giochi: Disco, Catena e lista.
 
 - **Un, due, tre, Disco!** Tieni premuto per far ballare i quadri e molla quando il guardasala si gira.
-- **Trenino.** Unisci col dito tre o più quadri uguali.
+- **Catena.** Unisci col dito tre o più quadri uguali.
 - **Sei in lista?** Decidi chi entra, riconosci un quadro da un particolare, ritrova le coppie di giorno e di notte.
 
 | Piano | Sale |
 |---|---|
-| 1. Al tramonto | Disco, Trenino, lista |
-| 2. Di sera | Disco a lati, Trenino con le caselle, particolare |
+| 1. Al tramonto | Disco, Catena, lista |
+| 2. Di sera | Disco a lati, Catena con le caselle, particolare |
 | 3. A notte fonda | Disco con otto sguardi, ospiti d’onore, coppie |
 
 Ogni sala pesca fra i quadri che hai incontrato meno. Prima di entrare, un disegno animato mostra il gesto da fare. Ogni sala superata vale da uno a tre dischi, secondo le mosse avanzate, i richiami o gli errori.

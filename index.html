@@ -116,7 +116,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .casella.l2{padding:5px;background:linear-gradient(135deg,#ffd23f,#fff2a8 35%,#d9930f 60%,#ffd23f)}
 .casella.l3{padding:5px;background:conic-gradient(#5ce1e6,#fff0d2,#ff7aa8,#ffd23f,#5ce1e6,#fff0d2,#ff7aa8,#ffd23f,#5ce1e6)}
 div.casella{background:#0f6059;box-shadow:inset 0 0 0 2px #2a9d90}
-.casella i{display:block;width:100%;height:100%;background:url(sagome.webp?v=7) 0 0/500% 500%;opacity:.28}
+.casella i{display:block;width:100%;height:100%;background:url(sagome.webp?v=8) 0 0/500% 500%;opacity:.28}
 #album .nota{font:600 14px/18px var(--testo);text-align:center;padding:0 16px 14px}
 @media (max-height:620px){#menu{gap:7px;padding-top:14px}#menu .strisce{font-size:40px}#menu .sotto{font-size:16px;line-height:20px;margin-top:4px}.scelte{gap:12px;margin-top:2px}.scelta{padding-top:8px;padding-bottom:11px}.scelta img{width:42px;height:56px}#menu .tasto{min-height:50px}}
 .piani{list-style:none;display:flex;flex-direction:column;gap:11px;margin:4px 3px 0;padding:0}
@@ -314,7 +314,7 @@ div.casella{background:#0f6059;box-shadow:inset 0 0 0 2px #2a9d90}
 </section>
 
 <style>
-/* ---- 2. Trenino ---- */
+/* ---- 2. Catena ---- */
 #p2{background:#ebb034}
 #p2 .sala{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
 #p2 .sala::before{content:'';position:absolute;inset:-70px 0 0;background:radial-gradient(circle at 8% 112%,#cf8f17 0 50%,#0000 50.2%),radial-gradient(circle at 8% 112%,#dfa022 0 68%,#0000 68.2%)}
@@ -520,9 +520,9 @@ div.casella{background:#0f6059;box-shadow:inset 0 0 0 2px #2a9d90}
 </div>
 
 <script>let room=1;const Foto={calme:()=>Promise.resolve()};</script>
-<script>window.V='?v=7'</script>
-<script src="musica.js?v=7"></script>
-<script src="storie.js?v=7"></script>
+<script>window.V='?v=8'</script>
+<script src="musica.js?v=8"></script>
+<script src="storie.js?v=8"></script>
 <script>
 'use strict';
 /* ---------- attrezzi comuni ---------- */
@@ -574,17 +574,17 @@ const Album=(()=>{
 // una sfida alla volta: chi la vince trova in album un quadro che mancava
 const Sfide=(()=>{
   const L=[
-    ['Fai un trenino da sei: ballano tutti','treno',d=>d>=6],
+    ['Fai una catena da sei: ballano tutti','treno',d=>d>=6],
     ['Supera una sala Disco senza richiami','p1',d=>!d.richiami],
     ['In una sala della lista, nemmeno uno sbaglio','p3',d=>!d.richiami],
     ['In una sala Disco arriva a ×4','molti',d=>d>=4],
-    ['Vinci un Trenino con 3 mosse d’anticipo','p2',d=>d>=3],
+    ['Vinci una Catena con 3 mosse d’anticipo','p2',d=>d>=3],
     ['In una sala Disco molla per un pelo','pelo',()=>true],
     ['Arriva in discoteca','cima',()=>true],
     ['Con la lista coperta, vinci senza sbirciare','p3',d=>!d.sbirciate],
-    ['Fai un trenino da otto','treno',d=>d>=8],
+    ['Fai una catena da otto','treno',d=>d>=8],
     ['Supera una sala Disco in meno di 35 secondi','p1',d=>d.sec<35],
-    ['Vinci un Trenino con 6 mosse d’anticipo','p2',d=>d>=6],
+    ['Vinci una Catena con 6 mosse d’anticipo','p2',d=>d>=6],
     ['Arriva in discoteca senza richiami né sbagli','cima',d=>!d]];
   let i=0;try{i=+localStorage.getItem('pinacodisco-sfida')||0}catch(e){}
   const salvaI=()=>{try{localStorage.setItem('pinacodisco-sfida',i)}catch(e){}};
@@ -651,7 +651,7 @@ $('cartaHome').onclick=()=>{const n=!notteHome;carica('d-gioconda.webp');carica(
 $('azzera').onclick=()=>{const b=$('azzera');if(b.textContent!=='Sicuro? Tocca ancora'){b.textContent='Sicuro? Tocca ancora';return}
   Album.svuota();Sfide.svuota();DISCHI={};scriviCosa('pinacodisco-dischi',DISCHI);meglio=0;scriviCosa('pinacodisco-meglio3',0);for(const p in CONTI)delete CONTI[p];try{localStorage.removeItem('pinacodisco-prove')}catch(e){}daCapo();conti()};
 function sali(){if(SALITA.n>=FINE)return mostra('finale');if(!SALITA.n&&!SALITA.ko)segna('salita','g');mostra(SALE[SALITA.n].v)}
-// da uno a tre dischi per sala: mosse avanzate nel Trenino, richiami o errori nelle altre. Resta il risultato migliore
+// da uno a tre dischi per sala: mosse avanzate nella Catena, richiami o errori nelle altre. Resta il risultato migliore
 let DISCHI=leggiCosa('pinacodisco-dischi',{});
 function dischiPresi(){
   if(S.v==='p2')return P2.mosse>=3?3:P2.mosse>=1?2:1;
@@ -926,7 +926,7 @@ addEventListener('keydown',e=>{if(vista==='p1'&&(e.code==='Space'||e.code==='Arr
 addEventListener('keyup',e=>{if(vista==='p1'&&(e.code==='Space'||e.code==='ArrowLeft'||e.code==='ArrowRight')&&P1.giu&&!dita.size){P1.giu=false;p1Molla()}});
 addEventListener('contextmenu',e=>e.preventDefault());
 
-/* ---------- 2. Trenino ----------
+/* ---------- 2. Catena ----------
    Passa il dito sui quadri uguali che si toccano, anche in diagonale: da tre in su diventano Disco e ballano via.
    Piu' il trenino e' lungo piu' vale; da sei in su ballano tutti i quadri di quel tipo.
    Dodici mosse per riempire la festa. */
@@ -964,7 +964,7 @@ async function p2Apri(){
   P2.piastre=S.modo==='piste'?Array.from({length:R2*C2},()=>{const e=document.createElement('i');e.className='piastra';$('p2Griglia').prepend(e);return e}):null;
   if(!p2Trova())p2Rimescola();
   Object.assign(P2,{catena:[],blocc:false,dito:null,mosse:S.mosse,festa:0,fine:null,giocate:0,riposo:0});
-  p2Misure();p2Stato();p2Dice(S.modo==='piste'?'Accendi tutte le caselle.':S.modo==='vip'?'Fai ballare i quadri sotto di loro.':'Più è lungo, più vale.');$('p2Guardia').style.setProperty('--foglio','url(g'+(S.piano===3?5:2)+'.png)');posa($('p2Guardia'),POSA.noia[0]);segna('p2','g');
+  p2Misure();p2Stato();p2Dice(S.modo==='piste'?'Accendi tutte le caselle.':S.modo==='vip'?'Fai ballare i quadri sotto di loro.':'Più è lunga, più vale.');$('p2Guardia').style.setProperty('--foglio','url(g'+(S.piano===3?5:2)+'.png)');posa($('p2Guardia'),POSA.noia[0]);segna('p2','g');
   P2.blocc=true;presenta('p2',()=>{P2.blocc=false;if(S.primo)setTimeout(()=>{if(mia===manche&&!P2.giocate&&P2.dito==null)p2Aiuto(true)},900)});
 }
 const p2Dice=t=>{$('p2Dice').textContent=t};
@@ -1013,7 +1013,7 @@ function p2Cade(){
 }
 // da cinque in su il quadro Disco si prende la sala per un momento, grande e a tempo
 async function p2Vetrina(k,n){
-  const mia=manche,v=document.createElement('div');v.className='vetrina';v.innerHTML='<img alt="'+NOMI[k]+'" src="'+foto(k,'d')+'"><b>Trenino da '+n+'!</b>';$('p2Sala').appendChild(v);
+  const mia=manche,v=document.createElement('div');v.className='vetrina';v.innerHTML='<img alt="'+NOMI[k]+'" src="'+foto(k,'d')+'"><b>Catena da '+n+'!</b>';$('p2Sala').appendChild(v);
   const I=v.firstChild;let i=0;const giro=fermo.matches?0:setInterval(()=>{I.src=foto(k,++i&1?'e':'d')},60000/Musica.BPM[room]);
   if(!fermo.matches){const a=$('p2');coriandoli(a,26,COLORI[k],a.clientWidth/2,a.clientHeight*.42,a.clientWidth*.5)}
   await pausa(1700);clearInterval(giro);v.remove();
@@ -1037,7 +1037,7 @@ async function p2Chiudi(){
   }else if(!S.modo)scritta($('p2'),'+'+presi,ux,uy,'',800);
   if(S.modo==='piste'){for(const t of cat.concat(tutti))P2.piastre[t.r*C2+t.c].classList.add('on');P2.festa=P2.piastre.filter(e=>e.classList.contains('on')).length}
   else if(!S.modo)P2.festa+=presi;
-  p2Stato();if(!S.modo)p2Dice(cat.length>=LUNGO?'Un trenino da '+cat.length+': ballano tutti.':cat.length>=5?'Bel trenino. Da sei in su ballano tutti.':'Più è lungo, più vale.');
+  p2Stato();if(!S.modo)p2Dice(cat.length>=LUNGO?'Una catena da '+cat.length+': ballano tutti.':cat.length>=5?'Bella catena. Da sei in su ballano tutti.':'Più è lunga, più vale.');
   await aTempo(1);if(mia!==manche)return;
   cat.concat(tutti).forEach(t=>{if(P2.g[t.r][t.c]===t)P2.g[t.r][t.c]=null});
   p2Cade();await pausa(300);if(mia!==manche)return;
@@ -1050,7 +1050,7 @@ async function p2Chiudi(){
   }
   if(P2.festa>=S.meta)return p2Fine(true);
   if(P2.mosse<=0)return p2Fine(false);
-  if(!p2Trova()){p2Dice('Nessun trenino: rimescolo.');p2Rimescola();await pausa(450);if(mia!==manche)return}
+  if(!p2Trova()){p2Dice('Nessuna catena: rimescolo.');p2Rimescola();await pausa(450);if(mia!==manche)return}
   if(P2.mosse===3)reagisci('p2','oh','Ancora tre!',1200);
   P2.blocc=false;p2Riposo();
 }

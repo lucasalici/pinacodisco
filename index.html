@@ -346,15 +346,15 @@ div.casella{background:#0f6059;box-shadow:inset 0 0 0 2px #2a9d90}
 #p3.altro .lista{visibility:hidden}#p3.altro .vinile{display:none}#p3.altro .pedana{height:76px;justify-content:center}
 #p3Altro:empty{display:none}
 #p3Altro{position:absolute;inset:8px 14px 10px}
-#p3Altro.dettaglio{display:flex;flex-direction:column;align-items:center;gap:14px}
-.lente{flex:1;min-height:0;max-width:100%;aspect-ratio:1;border:7px solid var(--scuro);background-color:var(--scuro);background-size:340%;border-radius:50%}
+#p3Altro.dettaglio{container-type:size;display:flex;justify-content:center;flex-direction:column;align-items:center;gap:14px}
+.lente{flex:none;width:min(100cqw,100cqh - 160px,320px);aspect-ratio:1;border:7px solid var(--scuro);background-color:var(--scuro);background-size:340%;border-radius:50%}
 .scelte3{flex:none;display:flex;gap:12px;width:100%;justify-content:center}
 .scelte3 button{width:29%;max-width:104px;aspect-ratio:3/4;border:4px solid var(--scuro);background:var(--scuro)}
 .scelte3 img{width:100%;height:100%;display:block}
 .scelte3 .si{border-color:var(--oro);box-shadow:0 0 0 4px var(--scuro);transform:translateY(-6px)}.scelte3 .no{border-color:var(--rosso)}
-#p3Altro.coppie{display:grid;grid-template:repeat(3,minmax(0,1fr))/repeat(4,minmax(0,1fr));gap:9px;place-items:center}
-.coppie button{position:relative;height:100%;max-width:100%;aspect-ratio:3/4;border:3px solid var(--scuro);background:var(--scuro)}
-.coppie img{position:absolute;inset:0;width:100%;height:100%;display:block;visibility:hidden}
+#p3Altro.coppie{container-type:size;display:grid;grid-template-columns:repeat(4,auto);gap:9px;place-content:center}
+.coppie button{position:relative;width:min((100cqw - 27px)/4,(100cqh - 18px)/4);aspect-ratio:3/4;border:3px solid var(--scuro);background:var(--scuro)}
+.coppie img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;visibility:hidden}
 .coppie button::after{content:'?';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:400 30px/1 var(--titoli);color:var(--crema)}
 .coppie.scoperte img,.coppie .su img,.coppie .si img{visibility:visible}
 .coppie.scoperte button::after,.coppie .su::after,.coppie .si::after{display:none}

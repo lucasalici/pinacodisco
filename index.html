@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pinacodisco</title>
-<meta name="claude:search" content="Pinacodisco è un gioco web per telefono, da fare con un dito. Si fanno ballare quadri famosi in tre piani di giochi piccoli e una prova finale con il Direttore. Grafica a fasce anni Settanta con quadri e guardasala in pixel.">
-<meta name="description" content="Nove sale e il Direttore, tutto con un dito. Venticinque quadri famosi da far ballare, da collezionare in un album, e una pinacoteca che diventa discoteca.">
+<meta name="claude:search" content="Pinacodisco è un gioco web per telefono, da fare con un dito. Si fanno ballare quadri famosi in due giochi: il trenino, simile a Snake, oppure tre piani di giochi piccoli e una prova finale con il Direttore. Grafica a fasce anni Settanta con quadri e guardasala in pixel.">
+<meta name="description" content="Il trenino oppure nove sale e il Direttore, tutto con un dito. Venticinque quadri famosi da far ballare, da collezionare in un album, e una pinacoteca che diventa discoteca.">
 <meta name="theme-color" content="#2a0f26">
 <link rel="icon" href="favicon.png" type="image/png" sizes="48x48">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -116,7 +116,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .casella.l2{padding:5px;background:linear-gradient(135deg,#ffd23f,#fff2a8 35%,#d9930f 60%,#ffd23f)}
 .casella.l3{padding:5px;background:conic-gradient(#5ce1e6,#fff0d2,#ff7aa8,#ffd23f,#5ce1e6,#fff0d2,#ff7aa8,#ffd23f,#5ce1e6)}
 div.casella{background:#0f6059;box-shadow:inset 0 0 0 2px #2a9d90}
-.casella i{display:block;width:100%;height:100%;background:url(sagome.webp?v=6) 0 0/500% 500%;opacity:.28}
+.casella i{display:block;width:100%;height:100%;background:url(sagome.webp?v=7) 0 0/500% 500%;opacity:.28}
 #album .nota{font:600 14px/18px var(--testo);text-align:center;padding:0 16px 14px}
 @media (max-height:620px){#menu{gap:7px;padding-top:14px}#menu .strisce{font-size:40px}#menu .sotto{font-size:16px;line-height:20px;margin-top:4px}.scelte{gap:12px;margin-top:2px}.scelta{padding-top:8px;padding-bottom:11px}.scelta img{width:42px;height:56px}#menu .tasto{min-height:50px}}
 .piani{list-style:none;display:flex;flex-direction:column;gap:11px;margin:4px 3px 0;padding:0}
@@ -167,14 +167,33 @@ div.casella{background:#0f6059;box-shadow:inset 0 0 0 2px #2a9d90}
 @media (max-height:730px){#menu{gap:7px;padding-top:12px}#menu .strisce{font-size:42px}#menu .sotto{font-size:15px;line-height:19px;margin:4px 0 0}.piani{gap:11px;margin-top:2px}.piani li{padding:4px 9px 6px 11px;gap:3px 10px}.piani img{width:34px;height:45px}.piani .sale>span{line-height:20px}#menu .tasto{min-height:50px}.mini{min-height:40px}#menu .piede{padding-top:2px}}
 @media (max-height:620px){#menu .sotto span{display:none}#menu .sotto{margin:0}#menu .sotto b{font-size:15px;line-height:18px}#cartaHome{width:48px;height:64px;top:12px}.piani{gap:10px}.piani li{padding:4px 9px 6px 11px}.piani img{width:34px;height:45px}.piani .sale>span{line-height:20px}}
 </style>
-<section class="vista" id="menu">
+<style>
+/* ---- all'apertura: quale gioco ---- */
+#scelta{background:var(--giallo);color:var(--scuro);padding:28px 18px calc(18px + env(safe-area-inset-bottom));gap:14px;overflow-y:auto}
+#scelta .sotto{font:400 20px/25px var(--titoli);margin:14px 0 6px}
+#scelta .scelte{gap:22px}
+#scelta .scelta{grid-template-columns:1fr 60px;padding:20px 16px 22px;text-decoration:none;color:var(--crema)}
+#scelta .scelta b{grid-column:1;font-size:28px;line-height:31px}
+#scelta .scelta small{grid-column:1}
+#scelta .scelta img{grid-column:2;width:60px;height:80px}
+</style>
+<section class="vista" id="scelta">
+  <h1 class="strisce">Pinaco<br>disco</h1>
+  <p class="sotto">A cosa giochiamo?</p>
+  <div class="scelte">
+    <a class="scelta" href="trenino.html"><b>Il trenino</b><small>Guida la Gioconda e raccogli i quadri</small><img alt="" src="d-gioconda.webp"></a>
+    <button class="scelta" data-menu><b>I piani</b><small>Nove sale e il Direttore</small><img alt="" src="o-notte.webp"></button>
+  </div>
+</section>
+
+<section class="vista" id="menu" hidden>
   <h1 class="strisce">Pinaco<br>disco</h1>
   <p class="sotto"><span>Nove sale e il Direttore.</span><b>Di giorno museo, di notte club</b></p>
   <button id="cartaHome" aria-label="Carta: passa da giorno a notte" aria-pressed="false"><img alt="" src="o-gioconda.webp" draggable="false"><i>Tocca</i></button>
   <button class="audio" data-audio></button>
   <ol class="piani" id="piani"></ol>
   <div class="sali"><button class="tasto" id="sali" data-sali></button></div>
-  <div class="extra"><button class="mini" data-album>Album <span id="nAlbum"></span></button><button class="mini" data-condividi>Condividi</button></div>
+  <div class="extra"><button class="mini" data-album>Album <span id="nAlbum"></span></button><button class="mini" data-condividi>Condividi</button><button class="mini" data-scelta>Giochi</button></div>
   <p class="sfida" id="sfida"></p>
   <div class="piede"><span id="salite"></span><button id="azzera" hidden>Azzera tutto</button></div>
 </section>
@@ -501,9 +520,9 @@ div.casella{background:#0f6059;box-shadow:inset 0 0 0 2px #2a9d90}
 </div>
 
 <script>let room=1;const Foto={calme:()=>Promise.resolve()};</script>
-<script>window.V='?v=6'</script>
-<script src="musica.js?v=6"></script>
-<script src="storie.js?v=6"></script>
+<script>window.V='?v=7'</script>
+<script src="musica.js?v=7"></script>
+<script src="storie.js?v=7"></script>
 <script>
 'use strict';
 /* ---------- attrezzi comuni ---------- */
@@ -784,7 +803,7 @@ function tastoMusica(){
   icone();
 }
 function suonoSchermata(v){
-  Musica.drop(false);Musica.livello(v==='menu'||v==='p1'?0:v==='finale'?4:1);
+  Musica.drop(false);Musica.livello(v==='menu'||v==='scelta'||v==='p1'?0:v==='finale'?4:1);
   if(v==='p1'||v==='p2'||v==='p3'||v==='p4'){room=S.piano===3?BRANO_DIRETTORE:BRANI[v];Musica.daCapo();if(acceso){Musica.avvia();Musica.prepara(room)}}
   if(v==='finale'){if(acceso){Musica.avvia();Musica.prepara(room)}Musica.drop(true)}
   Musica.adesso();
@@ -792,7 +811,7 @@ function suonoSchermata(v){
 const festaSuona=()=>{Musica.livello(4);Musica.drop(true)};
 const salaChiusa=()=>{Musica.fx('perso');Musica.livello(0)};
 icone();
-document.addEventListener('pointerdown',()=>{if(acceso&&vista!=='menu')Musica.avvia()},true);
+document.addEventListener('pointerdown',()=>{if(acceso&&vista!=='menu'&&vista!=='scelta')Musica.avvia()},true);
 
 /* ---------- 1. Un, due, tre, Disco! ----------
    Tieni premuto: la sala diventa discoteca e la festa sale, sempre piu' in fretta finche' non molli.
@@ -1441,8 +1460,8 @@ async function condividi(b){
 }
 
 /* ---------- le schermate ---------- */
-let vista='menu',manche=0; // manche cambia a ogni cambio di schermata: le attese vecchie si fermano da sole
-const APRI={p1:p1Apri,p2:p2Apri,p3:p3Apri,p4:p4Apri,storia:storiaApri,finale:finaleApri,album:albumApri};
+let vista='scelta',manche=0; // manche cambia a ogni cambio di schermata: le attese vecchie si fermano da sole
+const APRI={p1:p1Apri,p2:p2Apri,p3:p3Apri,p4:p4Apri,storia:storiaApri,finale:finaleApri,album:albumApri,scelta:()=>{}};
 function mostra(v){
   manche++;vista=v;visti=new Set();if(SALE[SALITA.n]&&SALE[SALITA.n].v===v)S=SALE[SALITA.n];dita.clear();P1.giu=false;P1.vivo=false;P4.vivo=false;clearTimeout(P2.riposo);if(P2.cenno){P2.cenno.cancel();P2.cenno=null}$('p2Dito').hidden=true;
   document.querySelectorAll('.vetrina,.dico').forEach(e=>e.remove());for(const p in REAZIONE)REAZIONE[p]={fino:0};
@@ -1468,6 +1487,7 @@ document.addEventListener('click',e=>{
   const k=c('[data-scheda]');if(k){coda={k:[k.dataset.scheda],i:0,poi:'album'};return mostra('storia')}
   if(c('[data-ricomincia]')){daCapo();return mostra('menu')}
   const q=c('[data-quadro]');if(q){coda={k:[q.dataset.quadro],i:0,poi:'finale'};return mostra('storia')}
+  if(c('[data-scelta]'))return mostra('scelta');
   if(c('[data-menu]'))mostra('menu');
 });
 new ResizeObserver(()=>{if(vista==='p1')p1Misure();if(vista==='p2'&&P2.g.length)p2Misure();if(vista==='p3'&&P3.giri&&!S.modo)p3Misure();if(vista==='p4'&&P4.q.length)p4Misure()}).observe($('app'));
@@ -1476,7 +1496,7 @@ requestAnimationFrame(Tempo.giro);
 p1Prepara();
 P1.pronto.then(()=>{if(acceso)Musica.prepara(BRANI[SALE[0].v])});
 // dopo un aggiornamento della pagina si torna alla mappa, con i piani gia' superati
-const avvio=()=>mostra('menu');
+const avvio=()=>mostra('scelta');
 window.claude?.hot?.ready?window.claude.hot.ready(avvio):avvio();
 </script>
 </body>

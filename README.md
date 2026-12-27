@@ -10,6 +10,14 @@ C'è una pinacoteca ribelle che vuole diventare una discoteca e far festa. Servo
 
 ## Come si gioca
 
+All'apertura scegli fra due giochi.
+
+### Il trenino
+
+Guidi la Gioconda trascinando il dito. Ogni quadro che tocchi diventa Disco e si attacca al trenino. La partita finisce se sbatti contro la coda o contro un guardasala. Il record resta nel telefono.
+
+### I piani
+
 Nove sale su tre piani e poi il Direttore, tutto con un dito. Ogni piano ha tre giochi: Disco, Trenino e lista.
 
 - **Un, due, tre, Disco!** Tieni premuto per far ballare i quadri e molla quando il guardasala si gira.

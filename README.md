@@ -1,4 +1,4 @@
-[![Quattro momenti del gioco: i tre piani, i quadri che ballano, il trenino e il finale in discoteca](anteprima.png)](https://lucasalici.github.io/pinacodisco/)
+[![Pinacodisco: la Gioconda guida il trenino dei quadri che ballano](anteprima.png)](https://lucasalici.github.io/pinacodisco/)
 
 # Pinacodisco
 

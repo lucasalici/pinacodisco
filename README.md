@@ -8,6 +8,8 @@ C'è una pinacoteca ribelle che vuole diventare una discoteca e far festa. Servo
 
 **[Gioca a Pinacodisco](https://lucasalici.github.io/pinacodisco/)**
 
+Versione 0.90
+
 ## Come si gioca
 
 All'apertura scegli fra due giochi.
